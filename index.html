@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zone Chill (โซนชิล) - พื้นที่พักผ่อน นั่งเล่น & นั่งทำงานใน มมส. (ม.ใหม่)</title>
+    <title>Zone Chill (โซนชิว) - พื้นที่พักผ่อน นั่งเล่น & นั่งทำงานใน มมส. (ม.ใหม่)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Prompt & Anuphan for modern, warm Thai typography -->
@@ -365,7 +365,7 @@
                 </div>
                 <div>
                     <h1 class="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
-                        Zone Chill (โซนชิล)
+                        Zone Chill (โซนชิว)
                         <span class="text-xs font-medium px-2.5 py-0.5 rounded-full theme-badge">MSU ขามเรียง (ม.ใหม่)</span>
                     </h1>
                     <p class="text-xs theme-text-sec hidden sm:block">รวมจุดพักผ่อน นั่งเล่น และมุมอ่านหนังสือใน มมส. ม.ใหม่</p>
@@ -622,7 +622,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
                     <div class="flex items-center gap-2.5 flex-wrap">
-                        <h3 class="text-xl sm:text-2xl font-bold">🌿 พิกัดนั่งชิล & อ่านหนังสือใน มมส. (ม.ใหม่)</h3>
+                        <h3 class="text-xl sm:text-2xl font-bold">🌿 พิกัดนั่งชิว & อ่านหนังสือใน มมส. (ม.ใหม่)</h3>
                         <span id="cloud-sync-badge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/20">
                             💾 ข้อมูลพร้อมใช้งาน
                         </span>
@@ -932,96 +932,12 @@
         /* =========================================================================
            2. MSU (ม.ใหม่ / ขามเรียง) CHILL ZONES DATA & VERCEL STORAGE SYNC
            ========================================================================= */
-        const defaultSuanChillZones = [
-            {
-                id: 'msu-library',
-                name: 'สำนักวิทยบริการ (หอสมุดกลาง มมส.)',
-                category: 'work',
-                categoryLabel: 'นั่งทำงาน / อ่านหนังสือ',
-                emoji: '📚',
-                colorGradient: 'from-emerald-500 to-teal-600',
-                image: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=800&q=80',
-                mapUrl: 'https://maps.google.com/?q=สำนักวิทยบริการ+มหาวิทยาลัยมหาสารคาม',
-                description: 'โซน Co-working Space แอร์เย็นฉ่ำ บรรยากาศเงียบสงบ มีโต๊ะนั่งเดี่ยวและกลุ่มพร้อมปลั๊กไฟครบครัน เหมาะกับการอ่านหนังสือช่วงสอบและปั่นโปรเจกต์',
-                wifi: 'MSU-Net 500 Mbps (แรงมาก)',
-                powerOutlets: 'มีปลั๊กไฟเกือบทุกโต๊ะ',
-                drink: 'ชาเขียวเย็น & อเมริกาโน่ ร้านใต้หอสมุด'
-            },
-            {
-                id: 'kham-riang-pond',
-                name: 'สวนสุขภาพ & สระน้ำขามเรียง (หลังหอพัก)',
-                category: 'nature',
-                categoryLabel: 'รับลมธรรมชาติ',
-                emoji: '🌅',
-                colorGradient: 'from-amber-500 to-orange-500',
-                image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
-                mapUrl: 'https://maps.google.com/?q=มหาวิทยาลัยมหาสารคาม+ขามเรียง',
-                description: 'จุดชมพระอาทิตย์ตกยอดฮิตของชาว มมส. ลมพัดเย็นตลอดช่วงเย็น มีทางเดินรอบสระน้ำและม้านั่งใต้ร่มไม้สำหรับพักสายตาจากหน้าจอ',
-                wifi: 'สัญญาณมือถือ 5G เต็มขีด',
-                powerOutlets: 'ไม่มีปลั๊ก (เหมาะพักผ่อน/เดินเล่น)',
-                drink: 'น้ำผลไม้ปั่น & ลูกชิ้นทอดหน้าหอพัก'
-            },
-            {
-                id: 'it-faculty-garden',
-                name: 'สวนร่มไม้ & ลานใต้ตึกคณะ IT',
-                category: 'work',
-                categoryLabel: 'นั่งทำงาน / โค้ดดิ้ง',
-                emoji: '💻',
-                colorGradient: 'from-sky-500 to-indigo-600',
-                image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
-                mapUrl: 'https://maps.google.com/?q=คณะวิทยาการสารสนเทศ+มหาวิทยาลัยมหาสารคาม',
-                description: 'มุมโปรดของสายไอทีและคนชอบนั่งทำงานรับลมธรรมชาติ โต๊ะม้าหินเยอะ ร่มรื่นด้วยต้นไม้ใหญ่ และสัญญาณ MSU-Net แรงเป็นพิเศษ',
-                wifi: 'MSU-Net 600 Mbps',
-                powerOutlets: 'มีจุดปลั๊กตามเสาและโซนใต้ตึก',
-                drink: 'โกโก้เย็นเข้มข้น ร้านสวัสดิการคณะ'
-            },
-            {
-                id: 'walai-rukhawet',
-                name: 'สวนพฤกษศาสตร์ สถาบันวิจัยวลัยรุกขเวช',
-                category: 'nature',
-                categoryLabel: 'รับลมธรรมชาติ',
-                emoji: '🌳',
-                colorGradient: 'from-green-600 to-lime-600',
-                image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=80',
-                mapUrl: 'https://maps.google.com/?q=สถาบันวิจัยวลัยรุกขเวช+มหาวิทยาลัยมหาสารคาม',
-                description: 'พื้นที่สีเขียวขนาดใหญ่ที่ร่มรื่นและเงียบสงบที่สุดแห่งหนึ่งใน ม.ใหม่ เต็มไปด้วยต้นไม้ใหญ่ เสียงนกร้อง และทางเดินศึกษาธรรมชาติ',
-                wifi: 'สัญญาณ 4G/5G',
-                powerOutlets: 'ไม่มีปลั๊ก (เน้นฮีลใจใกล้ชิดธรรมชาติ)',
-                drink: 'น้ำสมุนไพรเย็นๆ หรือพกกระบอกน้ำส่วนตัว'
-            },
-            {
-                id: 'atthasilp-lawn',
-                name: 'ลานอัฐศิลป์ & สวนหย่อมหน้าอาคารบรมฯ',
-                category: 'nature',
-                categoryLabel: 'รับลมธรรมชาติ',
-                emoji: '🍃',
-                colorGradient: 'from-teal-500 to-emerald-600',
-                image: 'https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=800&q=80',
-                mapUrl: 'https://maps.google.com/?q=อาคารบรมราชกุมารี+มหาวิทยาลัยมหาสารคาม',
-                description: 'แลนด์มาร์กใจกลาง ม.ใหม่ สนามหญ้ากว้างขวางและสวนหย่อมร่มรื่น เหมาะมานั่งเล่นพูดคุยกับเพื่อนหรือรับลมเย็นช่วงบ่ายแก่ๆ',
-                wifi: 'MSU-Net ครอบคลุมพื้นที่',
-                powerOutlets: 'มีจุดชาร์จบริเวณอาคารใกล้เคียง',
-                drink: 'ชาไทยเย็น & ขนมปังปิ้ง'
-            },
-            {
-                id: 'front-msu-cafe',
-                name: 'โซนสวนหน้าหอพัก & คาเฟ่เปิดดึกหน้า ม.ใหม่',
-                category: 'cafe',
-                categoryLabel: 'คาเฟ่ / นั่งดึก',
-                emoji: '🍵',
-                colorGradient: 'from-rose-500 to-amber-600',
-                image: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80',
-                mapUrl: 'https://maps.google.com/?q=หน้ามหาวิทยาลัยมหาสารคาม+ขามเรียง',
-                description: 'โซนคาเฟ่และร้านนั่งชิวบรรยากาศสวนหน้า ม.ใหม่ เหมาะกับสายนอนดึกที่อยากเปลี่ยนบรรยากาศมานั่งปั่นงาน ฟังเพลงเบาๆ หรือหาของกินอุ่นๆ',
-                wifi: 'Wi-Fi ร้านความเร็วสูง',
-                powerOutlets: 'มีปลั๊กบริการทุกมุมโต๊ะ',
-                drink: 'มัทฉะลาเต้เย็น & โทสต์อบร้อน'
-            }
-        ];
+        const defaultSuanChillZones = [];
 
-        const STORAGE_KEY = 'zone_chill_msu_zones_v3';
+        const STORAGE_KEY = 'zone_chill_msu_zones_v4_empty';
         let suanChillZones = [];
         let currentFilter = 'all';
+        let hasInitializedStorage = false;
 
         function updateSyncStatusUI(text) {
             const badge = document.getElementById('cloud-sync-badge');
@@ -1031,20 +947,18 @@
         }
 
         async function loadZonesData() {
-            // 1. โหลดข้อมูลในเครื่องขึ้นมาก่อนเพื่อความรวดเร็ว
+            // 1. โหลดข้อมูลในเครื่องขึ้นมาก่อน (ถ้าเคยบันทึกไว้)
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
+                if (saved !== null) {
                     const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed) && parsed.length > 0) {
+                    if (Array.isArray(parsed)) {
                         suanChillZones = parsed;
+                        hasInitializedStorage = true;
                     }
                 }
             } catch (e) {}
 
-            if (suanChillZones.length === 0) {
-                suanChillZones = JSON.parse(JSON.stringify(defaultSuanChillZones));
-            }
             renderZones(currentFilter);
 
             // 2. ดึงข้อมูลล่าสุดจาก Vercel Storage (/api/zones) เพื่อให้ทุกคนเห็นข้อมูลตรงกัน
@@ -1052,7 +966,7 @@
                 const res = await fetch('/api/zones');
                 if (res.ok) {
                     const data = await res.json();
-                    if (Array.isArray(data.zones) && data.zones.length > 0) {
+                    if (Array.isArray(data.zones)) {
                         suanChillZones = data.zones;
                         localStorage.setItem(STORAGE_KEY, JSON.stringify(suanChillZones));
                         renderZones(currentFilter);
@@ -1108,6 +1022,20 @@
             const filtered = filter === 'all'
                 ? suanChillZones
                 : suanChillZones.filter(z => z.category === filter);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full theme-card rounded-3xl p-8 sm:p-10 text-center border border-dashed border-emerald-500/35">
+                        <div class="text-4xl mb-3">🌱</div>
+                        <h4 class="font-bold text-base sm:text-lg mb-1">ยังไม่มีข้อมูลสถานที่ในหมวดหมู่นี้</h4>
+                        <p class="text-xs sm:text-sm theme-text-sec mb-4">แอดมินสามารถกดปุ่ม <strong>🔐 แอดมิน</strong> ด้านบนขวาเพื่อเพิ่มพิกัดสถานที่ใหม่ได้เลยครับ</p>
+                        <button onclick="openAdminModal()" class="px-4 py-2 rounded-2xl theme-accent-bg text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 transition">
+                            ➕ เพิ่มสถานที่แรกเลย
+                        </button>
+                    </div>
+                `;
+                return;
+            }
 
             filtered.forEach(zone => {
                 const mapHref = getMapHref(zone);
@@ -1469,12 +1397,12 @@
         }
 
         async function resetDefaultZones() {
-            suanChillZones = JSON.parse(JSON.stringify(defaultSuanChillZones));
+            suanChillZones = [];
             await saveZonesData();
             renderZones(currentFilter);
             renderAdminZonesList();
             resetAdminForm();
-            setRobotEmotion('happy', 'รีเซ็ตข้อมูลสถานที่กลับเป็นค่าเริ่มต้นเรียบร้อยครับ! 🌿');
+            setRobotEmotion('happy', 'ล้างข้อมูลสถานที่ทั้งหมดเรียบร้อยครับ พร้อมเพิ่มสถานที่ใหม่ได้เลย! 🌿');
         }
 
         function exportZonesJson() {
@@ -1757,10 +1685,12 @@
         let lastFallbackReplies = [];
 
         function buildDynamicSystemInstruction() {
-            const zonesSummary = suanChillZones.map((z, i) => {
-                const mapLink = getMapHref(z);
-                return `${i + 1}. ${z.name} (${z.categoryLabel}): ${z.description} | พิกัด: ${mapLink}`;
-            }).join('\n');
+            const zonesSummary = suanChillZones.length > 0
+                ? suanChillZones.map((z, i) => {
+                    const mapLink = getMapHref(z);
+                    return `${i + 1}. ${z.name} (${z.categoryLabel}): ${z.description} | พิกัด: ${mapLink}`;
+                }).join('\n')
+                : 'ยังไม่มีข้อมูลสถานที่ในระบบขณะนี้ (แอดมินกำลังเตรียมเพิ่มข้อมูล)';
 
             return `
 คุณคือ "น้องไอซ์" (Nong Ice) หุ่นยนต์มาสคอตสุดน่ารัก ขี้เล่น อารมณ์ดี อบอุ่น และคุยสนุกเหมือนเพื่อนสนิทใน มมส. (มหาวิทยาลัยมหาสารคาม เขตพื้นที่ขามเรียง / ม.ใหม่) ประจำเว็บไซต์ "Zone Chill (โซนชิว)"
@@ -1770,7 +1700,7 @@
 - ตอบให้ตรงกับสิ่งที่ผู้ใช้เพิ่งพิมพ์มาจริงๆ มีการเล่นมุก แซวเบาๆ และ **ถามคำถามสั้นๆ กลับไปชวนคุยต่อ** เพื่อไม่ให้บทสนทนาตัน
 - ห้ามตอบประโยคสำเร็จรูปเดิมๆ ซ้ำไปซ้ำมา
 - ไม่มีระบบจองที่นั่งในเว็บนี้ (เดินไปนั่งได้เลย)
-- หากผู้ใช้ถามหาพิกัดหรือเส้นทางไปสถานที่ในรายการด้านล่าง ให้แนะนำรายละเอียดและแนบลิงก์แผนที่รูปแบบ [📍 เปิดแผนที่นำทาง](ลิงก์แผนที่) ได้เลย
+- หากผู้ใช้ถามหาพิกัดหรือเส้นทางไปสถานที่ในรายการด้านล่าง ให้แนะนำรายละเอียดและแนบลิงก์แผนที่รูปแบบ [📍 เปิดแผนที่นำทาง](ลิงก์แผนที่) ได้เลย (หากยังไม่มีสถานที่ในรายการ ให้บอกว่าแอดมินกำลังอัปเดตพิกัดใหม่อยู่ แต่ชวนคุยเรื่องอื่นได้ตลอด)
 
 รายชื่อสถานที่และพิกัดล่าสุดในระบบ Zone Chill:
 ${zonesSummary}
@@ -2043,11 +1973,17 @@ ${zonesSummary}
 
             // 7. ถามพิกัด / ที่นั่ง / แนะนำสถานที่
             if (/(ที่นั่ง|พิกัด|ไปไหน|แนะนำ|ทำงาน|อ่านหนังสือ|ปั่นงาน|เงียบ|ชิว)/.test(lower)) {
-                const randomZone = suanChillZones[Math.floor(Math.random() * suanChillZones.length)];
-                const mapHref = getMapHref(randomZone);
+                if (suanChillZones.length > 0) {
+                    const randomZone = suanChillZones[Math.floor(Math.random() * suanChillZones.length)];
+                    const mapHref = getMapHref(randomZone);
+                    return pickNonRepeating([
+                        `[THINKING] ถ้าตอนนี้เลย ไอซ์ขอแนะนำ **${randomZone.name}** ครับ ${randomZone.emoji} ${randomZone.description} ลองกดดูพิกัดตรงนี้ได้นะ [📍 เปิดแผนที่นำทาง](${mapHref}) หรือคุณอยากได้ฟีลห้องแอร์ หรือฟีลรับลมธรรมชาติมากกว่ากันครับ?`,
+                        `[HAPPY] ตอนนี้ในระบบมี **${randomZone.name}** ที่น่าไปนั่งพักผ่อนมากเลยครับ! กดดูเส้นทางตรงนี้ได้นะ [📍 เปิดแผนที่นำทาง](${mapHref}) ปกติคุณชอบนั่งทำงานคนเดียวหรือนั่งกับเพื่อนครับ?`
+                    ]);
+                }
                 return pickNonRepeating([
-                    `[THINKING] ถ้าตอนนี้เลย ไอซ์ขอแนะนำ **${randomZone.name}** ครับ ${randomZone.emoji} ${randomZone.description} ลองกดดูพิกัดตรงนี้ได้นะ [📍 เปิดแผนที่นำทาง](${mapHref}) หรือคุณอยากได้ฟีลห้องแอร์ หรือฟีลรับลมธรรมชาติมากกว่ากันครับ?`,
-                    `[HAPPY] ใน มมส. มีมุมลับน่านั่งเยอะเลยครับ! ถ้าเน้นปลั๊กไฟกับเน็ตแรงๆ ต้อง **หอสมุดกลาง** หรือ **ใต้ตึกคณะ IT** แต่ถ้าอยากฮีลใจชมวิวต้อง **สระน้ำขามเรียง** ช่วงเย็นครับ ปกติคุณชอบนั่งทำงานคนเดียวหรือนั่งกับเพื่อนครับ?`
+                    '[THINKING] ตอนนี้แอดมินเพิ่งเคลียร์หน้ากระดานใหม่ ยังไม่ได้ปักหมุดสถานที่เพิ่มเลยครับ! 🌱 รอแอดมินเพิ่มพิกัดแป๊บนึงนะ ระหว่างนี้ชวนไอซ์คุยเล่นแก้เบื่อก่อนได้ครับ ปกติคุณชอบนั่งชิวสไตล์ไหนเอ่ย?',
+                    '[HAPPY] พิกัดสถานที่ในหน้าเว็บกำลังรอแอดมินอัปเดตชุดใหม่อยู่ครับ! ✨ แต่ถ้าอยากชวนไอซ์เม้าท์มอยหรือขอกำลังใจ ไอซ์พร้อมคุย 24 ชั่วโมงเลยนะ!'
                 ]);
             }
 
