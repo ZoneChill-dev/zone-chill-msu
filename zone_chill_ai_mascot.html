@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zone Chill (โซนชิว) - พื้นที่พักผ่อน นั่งเล่น & นั่งทำงานใน มมส. (ม.ใหม่)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Anuphan for modern, warm Thai typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Typography & Base Setup */
+        body {
+            font-family: 'Anuphan', 'Prompt', sans-serif;
+            transition: background 0.9s cubic-bezier(0.22, 1, 0.36, 1), color 0.6s ease;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-heading {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* Theme Variables for the 4 Atmospheres */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #fef9c3 100%);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(34, 197, 94, 0.25);
+            --text-primary: #14532d;
+            --text-secondary: #3f6212;
+            --accent-color: #16a34a;
+            --accent-hover: #15803d;
+            --badge-bg: #dcfce7;
+            --badge-text: #166534;
+            --nav-bg: rgba(255, 255, 255, 0.78);
+            --chat-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        /* 1. Morning Breeze (เช้าสดใส) */
+        body[data-theme="morning"] {
+            --bg-gradient: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 48%, #fef3c7 100%);
+            --card-bg: rgba(255, 255, 255, 0.88);
+            --card-border: rgba(16, 185, 129, 0.25);
+            --text-primary: #064e3b;
+            --text-secondary: #374151;
+            --accent-color: #059669;
+            --accent-hover: #047857;
+            --badge-bg: #d1fae5;
+            --badge-text: #065f46;
+            --nav-bg: rgba(255, 255, 255, 0.82);
+            --chat-bg: rgba(255, 255, 255, 0.96);
+        }
+
+        /* 2. Golden Sunset (ยามเย็นแสนชิว) */
+        body[data-theme="sunset"] {
+            --bg-gradient: linear-gradient(135deg, #fff7ed 0%, #ffedd5 45%, #fecdd3 100%);
+            --card-bg: rgba(255, 251, 235, 0.88);
+            --card-border: rgba(249, 115, 22, 0.28);
+            --text-primary: #7c2d12;
+            --text-secondary: #9a3412;
+            --accent-color: #ea580c;
+            --accent-hover: #c2410c;
+            --badge-bg: #ffedd5;
+            --badge-text: #9a3412;
+            --nav-bg: rgba(255, 247, 237, 0.82);
+            --chat-bg: rgba(255, 251, 235, 0.96);
+        }
+
+        /* 3. Rainy Cozy (วันฝนพรำ) */
+        body[data-theme="rainy"] {
+            --bg-gradient: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 45%, #d1fae5 100%);
+            --card-bg: rgba(248, 250, 252, 0.85);
+            --card-border: rgba(71, 85, 105, 0.25);
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --accent-color: #0d9488;
+            --accent-hover: #0f766e;
+            --badge-bg: #ccfbf1;
+            --badge-text: #115e59;
+            --nav-bg: rgba(241, 245, 249, 0.82);
+            --chat-bg: rgba(248, 250, 252, 0.96);
+        }
+
+        /* 4. Starry Night (กลางคืนดูดาว) */
+        body[data-theme="night"] {
+            --bg-gradient: linear-gradient(135deg, #090d16 0%, #0f172a 55%, #064e3b 100%);
+            --card-bg: rgba(30, 41, 59, 0.78);
+            --card-border: rgba(52, 211, 153, 0.25);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-color: #10b981;
+            --accent-hover: #34d399;
+            --badge-bg: rgba(16, 185, 129, 0.2);
+            --badge-text: #6ee7b7;
+            --nav-bg: rgba(15, 23, 42, 0.82);
+            --chat-bg: rgba(15, 23, 42, 0.95);
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-primary);
+        }
+
+        .theme-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.7s ease, border-color 0.7s ease;
+        }
+        .theme-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .theme-nav {
+            background-color: var(--nav-bg);
+            border-bottom: 1px solid var(--card-border);
+            backdrop-filter: blur(14px);
+        }
+
+        .theme-text-sec {
+            color: var(--text-secondary);
+        }
+
+        .theme-accent-bg {
+            background-color: var(--accent-color);
+        }
+        .theme-accent-bg:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .theme-badge {
+            background-color: var(--badge-bg);
+            color: var(--badge-text);
+        }
+
+        /* Atmosphere Canvas Overlay */
+        #atmosphere-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* =========================================================
+           NONG ICE ROBOT MASCOT ANIMATIONS & EXPRESSIONS
+           ========================================================= */
+        .robot-stage-box {
+            position: relative;
+            width: 220px;
+            height: 230px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        svg.robot-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .robot-float {
+            animation: floatBob 3.2s ease-in-out infinite;
+        }
+
+        .robot-shadow {
+            transform-origin: 130px 256px;
+            animation: shadowPulse 3.2s ease-in-out infinite;
+        }
+
+        .sprout-group {
+            transform-origin: 130px 52px;
+            animation: sproutSway 2.8s ease-in-out infinite;
+        }
+
+        .head-group {
+            transform-origin: 130px 150px;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .arm-left {
+            transform-origin: 68px 172px;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .arm-right {
+            transform-origin: 192px 172px;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .prop {
+            opacity: 0;
+            transform: scale(0.7);
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+
+        /* --- ท่าทางต่างๆ (Poses) --- */
+        .pose-wave .arm-right {
+            animation: waveHand 0.9s ease-in-out infinite;
+        }
+        .pose-wave .head-group {
+            transform: rotate(-4deg);
+        }
+
+        .pose-cheer .arm-left {
+            transform: rotate(125deg);
+        }
+        .pose-cheer .arm-right {
+            transform: rotate(-125deg);
+        }
+
+        .pose-drink .arm-right {
+            transform: rotate(-48deg);
+        }
+        .pose-drink .prop-cup {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .pose-read .arm-left {
+            transform: rotate(-32deg);
+        }
+        .pose-read .arm-right {
+            transform: rotate(32deg);
+        }
+        .pose-read .prop-book,
+        .pose-read .prop-glasses {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .pose-music .prop-headphones {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .pose-music .head-group {
+            animation: musicNod 1.2s ease-in-out infinite;
+        }
+        .pose-music .arm-left {
+            transform: rotate(20deg);
+        }
+        .pose-music .arm-right {
+            transform: rotate(-20deg);
+        }
+
+        .pose-flower .arm-left {
+            transform: rotate(52deg);
+        }
+        .pose-flower .prop-flower {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .pose-flower .head-group {
+            transform: rotate(5deg);
+        }
+
+        .pose-sleepy .head-group {
+            transform: rotate(8deg) translateY(3px);
+        }
+
+        .pose-confused .head-group {
+            animation: confusedTilt 1.6s ease-in-out infinite;
+        }
+        .pose-confused .arm-left {
+            transform: rotate(-18deg);
+        }
+        .pose-confused .arm-right {
+            transform: rotate(18deg);
+        }
+
+        .pose-surprised .head-group {
+            transform: translateY(-5px) scale(1.03);
+        }
+        .pose-surprised .arm-left {
+            transform: rotate(75deg);
+        }
+        .pose-surprised .arm-right {
+            transform: rotate(-75deg);
+        }
+
+        /* กระพริบตาอัตโนมัติ */
+        .blink-eyelids {
+            opacity: 0;
+        }
+        .is-blinking .face-expressions {
+            opacity: 0;
+        }
+        .is-blinking .blink-eyelids {
+            opacity: 1;
+        }
+
+        /* เอฟเฟกต์ไอคอนลอย */
+        .floating-particle {
+            position: absolute;
+            font-size: 1.15rem;
+            pointer-events: none;
+            animation: particleRise 1.8s ease-out forwards;
+            z-index: 20;
+        }
+
+        @keyframes floatBob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        @keyframes shadowPulse {
+            0%, 100% { transform: scale(1); opacity: 0.22; }
+            50% { transform: scale(0.86); opacity: 0.14; }
+        }
+        @keyframes sproutSway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(7deg); }
+        }
+        @keyframes waveHand {
+            0%, 100% { transform: rotate(-125deg); }
+            50% { transform: rotate(-152deg); }
+        }
+        @keyframes musicNod {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        @keyframes confusedTilt {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-11deg); }
+            75% { transform: rotate(11deg); }
+        }
+        @keyframes particleRise {
+            0% { opacity: 0; transform: translateY(0) scale(0.6); }
+            25% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-48px) scale(1.15); }
+        }
+
+        /* Custom Scrollbar for Chat */
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body data-theme="morning" class="min-h-screen flex flex-col relative selection:bg-emerald-500 selection:text-white">
+
+    <!-- Particle Canvas for Falling Leaves, Rain, Fireflies, Sunbeams -->
+    <canvas id="atmosphere-canvas"></canvas>
+
+    <!-- Top Navigation Bar -->
+    <header class="theme-nav sticky top-0 z-30 transition-colors duration-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl theme-accent-bg text-white flex items-center justify-center shadow-md">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.97 0-9 4.03-9 9 0 3.92 2.51 7.24 6 8.48V21h6v-.52c3.49-1.24 6-4.56 6-8.48 0-4.97-4.03-9-9-9zm0 4a3 3 0 013 3c0 1.31-.84 2.42-2 2.83V17h-2v-4.17A3.001 3.001 0 019 10a3 3 0 013-3z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2">
+                        Zone Chill (โซนชิว)
+                        <span class="text-xs font-medium px-2.5 py-0.5 rounded-full theme-badge">MSU ขามเรียง (ม.ใหม่)</span>
+                    </h1>
+                    <p class="text-xs theme-text-sec hidden sm:block">รวมจุดพักผ่อน นั่งเล่น และมุมอ่านหนังสือใน มมส. ม.ใหม่</p>
+                </div>
+            </div>
+
+            <!-- Atmosphere Switcher & Admin Button -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <div class="flex items-center bg-black/5 dark:bg-white/10 p-1 rounded-2xl border border-black/5" role="group" aria-label="เปลี่ยนบรรยากาศ">
+                    <button onclick="setAtmosphere('morning')" data-atmos-btn="morning" class="atmos-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1 bg-white text-emerald-800 shadow-sm">
+                        <span>☀️</span><span class="hidden md:inline">เช้าสดใส</span>
+                    </button>
+                    <button onclick="setAtmosphere('sunset')" data-atmos-btn="sunset" class="atmos-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1 opacity-75 hover:opacity-100">
+                        <span>🌅</span><span class="hidden md:inline">ยามเย็น</span>
+                    </button>
+                    <button onclick="setAtmosphere('rainy')" data-atmos-btn="rainy" class="atmos-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1 opacity-75 hover:opacity-100">
+                        <span>🌧️</span><span class="hidden md:inline">วันฝนพรำ</span>
+                    </button>
+                    <button onclick="setAtmosphere('night')" data-atmos-btn="night" class="atmos-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center gap-1 opacity-75 hover:opacity-100">
+                        <span>🌙</span><span class="hidden md:inline">ดูดาว</span>
+                    </button>
+                </div>
+
+                <!-- Admin Menu Button -->
+                <button onclick="openAdminModal()" id="admin-nav-btn" class="px-3 py-1.5 rounded-2xl text-xs sm:text-sm font-semibold bg-emerald-600/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/30 hover:bg-emerald-600/25 transition flex items-center gap-1.5 shadow-sm">
+                    <span>🔐</span>
+                    <span>แอดมิน</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-16">
+
+        <!-- =====================================================================
+             MAIN HERO STAGE: NONG ICE ROBOT MASCOT + GEMINI-STYLE INTERACTIVE CHAT
+             ===================================================================== -->
+        <section class="theme-card rounded-[32px] p-5 sm:p-8 mb-8 shadow-lg relative overflow-hidden border border-emerald-500/25">
+            <!-- Top Welcome & Atmosphere Status Strip -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-5 mb-6 border-b border-current/10">
+                <div>
+                    <div id="atmosphere-status-badge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold theme-badge mb-2">
+                        <span>☀️ บรรยากาศตอนนี้: เช้าสดใส (Morning Breeze) — ลมเย็น แสงแดดอ่อนๆ เหมาะกับเริ่มต้นวัน</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold leading-snug">
+                        หามุมโปรดใต้ร่มไม้... <span class="text-emerald-600 dark:text-emerald-400">คุยเล่นกับน้องไอซ์ได้ตลอดเวลา</span>
+                    </h2>
+                </div>
+                <!-- Quick Live Park Stats -->
+                <div class="flex flex-wrap sm:flex-nowrap gap-2.5 shrink-0">
+                    <div class="px-3.5 py-2 rounded-2xl bg-black/5 dark:bg-white/5 border border-current/10">
+                        <div class="text-[11px] theme-text-sec">ความหนาแน่น</div>
+                        <div class="text-sm font-bold flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> สบายๆ (38%)
+                        </div>
+                    </div>
+                    <div class="px-3.5 py-2 rounded-2xl bg-black/5 dark:bg-white/5 border border-current/10">
+                        <div class="text-[11px] theme-text-sec">อุณหภูมิ</div>
+                        <div id="park-temp" class="text-sm font-bold">25°C ลมโชย</div>
+                    </div>
+                    <div class="px-3.5 py-2 rounded-2xl bg-black/5 dark:bg-white/5 border border-current/10">
+                        <div class="text-[11px] theme-text-sec">Wi-Fi มมส.</div>
+                        <div class="text-sm font-bold">MSU-Net 500 Mbps</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Interactive Area: Left (Nong Ice Full-Body Mascot) + Right (Gemini-style Chat Box) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                
+                <!-- Left Column: Full-size Nong Ice Robot Mascot -->
+                <div class="lg:col-span-5 flex flex-col items-center justify-center relative py-2">
+                    <!-- Live Natural Thought / Speech Bubble -->
+                    <div id="robot-speech-bubble" class="relative mb-2 px-4 py-2.5 rounded-2xl bg-white/95 dark:bg-slate-800/95 text-emerald-900 dark:text-emerald-100 text-xs sm:text-sm font-medium text-center shadow-md border border-emerald-500/25 max-w-[270px] transition-all duration-300">
+                        สวัสดีครับ! วันนี้มานั่งรับลมเย็นๆ ใน Zone Chill กันไหม? 🌿
+                    </div>
+
+                    <!-- Main Cute Garden Robot Mascot SVG -->
+                    <div id="robot-stage" class="robot-stage-box pose-wave" onclick="pokeNongIce()" title="คลิกเพื่อเล่นกับน้องไอซ์!">
+                        <svg class="robot-svg" viewBox="0 0 260 270" xmlns="http://www.w3.org/2000/svg">
+                            <!-- เงาใต้ตัว -->
+                            <ellipse class="robot-shadow" cx="130" cy="256" rx="50" ry="9" fill="#588157" />
+
+                            <g class="robot-float">
+                                <!-- ขาจิ๋ว -->
+                                <rect x="96" y="226" width="22" height="18" rx="9" fill="#cfd8dc" />
+                                <rect x="142" y="226" width="22" height="18" rx="9" fill="#cfd8dc" />
+
+                                <!-- แขนซ้าย -->
+                                <g class="arm-left">
+                                    <rect x="54" y="164" width="22" height="46" rx="11" fill="#ffffff" stroke="#dce5da" stroke-width="2.5" />
+                                    <!-- พร็อพดอกไม้ -->
+                                    <g class="prop prop-flower" style="transform-origin: 56px 206px;">
+                                        <path d="M58 206 Q46 186 42 172" stroke="#588157" stroke-width="3.5" fill="none" stroke-linecap="round" />
+                                        <circle cx="42" cy="170" r="9" fill="#ffd166" />
+                                        <circle cx="42" cy="170" r="4" fill="#f4a261" />
+                                    </g>
+                                </g>
+
+                                <!-- แขนขวา -->
+                                <g class="arm-right">
+                                    <rect x="184" y="164" width="22" height="46" rx="11" fill="#ffffff" stroke="#dce5da" stroke-width="2.5" />
+                                    <!-- พร็อพแก้วมัทฉะ -->
+                                    <g class="prop prop-cup" style="transform-origin: 195px 205px;">
+                                        <rect x="182" y="192" width="24" height="26" rx="6" fill="#a3b18a" stroke="#588157" stroke-width="2" />
+                                        <rect x="180" y="189" width="28" height="5" rx="2.5" fill="#ffffff" />
+                                        <path d="M190 183 Q188 177 191 173" stroke="#90a955" stroke-width="2" fill="none" stroke-linecap="round" />
+                                        <path d="M197 183 Q195 177 198 173" stroke="#90a955" stroke-width="2" fill="none" stroke-linecap="round" />
+                                    </g>
+                                </g>
+
+                                <!-- ลำตัว -->
+                                <rect x="82" y="156" width="96" height="78" rx="36" fill="#ffffff" stroke="#dce5da" stroke-width="3" />
+                                <!-- แถบหน้าอก & สัญลักษณ์ใบไม้ -->
+                                <rect x="104" y="176" width="52" height="32" rx="14" fill="#f1f6ef" />
+                                <path d="M130 199 C130 189, 141 185, 141 185 C141 185, 139 197, 130 199 Z" fill="#7fb069" />
+                                <path d="M130 199 C130 191, 120 188, 120 188 C120 188, 122 198, 130 199 Z" fill="#a3b18a" />
+
+                                <!-- พร็อพหนังสือ (แสดงตอนอ่านหนังสือ) -->
+                                <g class="prop prop-book" style="transform-origin: 130px 195px;">
+                                    <path d="M98 184 Q114 180 130 186 Q146 180 162 184 L162 210 Q146 205 130 211 Q114 205 98 210 Z" fill="#fefae0" stroke="#d4a373" stroke-width="2.5" />
+                                    <line x1="130" y1="186" x2="130" y2="211" stroke="#d4a373" stroke-width="2" />
+                                </g>
+
+                                <!-- ส่วนหัว -->
+                                <g class="head-group">
+                                    <!-- ต้นอ่อนบนหัว -->
+                                    <g class="sprout-group">
+                                        <path d="M130 54 Q130 35 125 26" stroke="#588157" stroke-width="4" fill="none" stroke-linecap="round" />
+                                        <path d="M127 34 C112 32, 107 20, 107 20 C107 20, 121 19, 127 34 Z" fill="#7fb069" />
+                                        <path d="M128 29 C142 25, 149 14, 149 14 C149 14, 135 14, 128 29 Z" fill="#90be6d" />
+                                    </g>
+
+                                    <!-- หูข้าง -->
+                                    <rect x="54" y="92" width="12" height="32" rx="6" fill="#a3b18a" />
+                                    <rect x="194" y="92" width="12" height="32" rx="6" fill="#a3b18a" />
+
+                                    <!-- โครงหัว -->
+                                    <rect x="64" y="52" width="132" height="106" rx="46" fill="#ffffff" stroke="#dce5da" stroke-width="3" />
+
+                                    <!-- หน้าจอแสดงสีหน้า -->
+                                    <rect x="78" y="68" width="104" height="74" rx="32" fill="#263238" />
+                                    <!-- แสงสะท้อนหน้าจอ -->
+                                    <path d="M94 77 Q112 73 128 75" stroke="rgba(255,255,255,0.18)" stroke-width="3.5" stroke-linecap="round" fill="none" />
+
+                                    <!-- แก้มแดง -->
+                                    <ellipse id="cheek-left" cx="96" cy="118" rx="8" ry="4.5" fill="#ff9aa2" opacity="0.75" />
+                                    <ellipse id="cheek-right" cx="164" cy="118" rx="8" ry="4.5" fill="#ff9aa2" opacity="0.75" />
+
+                                    <!-- สีหน้า (เปลี่ยนอัตโนมัติผ่าน JS) -->
+                                    <g class="face-expressions" id="face-layer"></g>
+
+                                    <!-- เปลือกตาตอนกระพริบ -->
+                                    <g class="blink-eyelids">
+                                        <line x1="96" y1="103" x2="112" y2="103" stroke="#a7f3d0" stroke-width="4" stroke-linecap="round" />
+                                        <line x1="148" y1="103" x2="164" y2="103" stroke="#a7f3d0" stroke-width="4" stroke-linecap="round" />
+                                        <path d="M123 116 Q130 121 137 116" stroke="#a7f3d0" stroke-width="3.5" stroke-linecap="round" fill="none" />
+                                    </g>
+
+                                    <!-- พร็อพแว่นตาอ่านหนังสือ -->
+                                    <g class="prop prop-glasses" style="transform-origin: 130px 103px;">
+                                        <circle cx="104" cy="103" r="15" fill="rgba(255,255,255,0.12)" stroke="#f4a261" stroke-width="3" />
+                                        <circle cx="156" cy="103" r="15" fill="rgba(255,255,255,0.12)" stroke="#f4a261" stroke-width="3" />
+                                        <line x1="119" y1="103" x2="141" y2="103" stroke="#f4a261" stroke-width="3" />
+                                    </g>
+
+                                    <!-- พร็อพหูฟังครอบหัว -->
+                                    <g class="prop prop-headphones" style="transform-origin: 130px 80px;">
+                                        <path d="M58 102 C58 42, 202 42, 202 102" stroke="#f4a261" stroke-width="7" fill="none" stroke-linecap="round" />
+                                        <rect x="48" y="86" width="18" height="42" rx="9" fill="#e76f51" />
+                                        <rect x="194" y="86" width="18" height="42" rx="9" fill="#e76f51" />
+                                    </g>
+                                </g>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Live Autonomous Status Indicator -->
+                    <div class="mt-1 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-black/5 dark:bg-white/10 border border-current/10 text-xs">
+                        <span id="header-mood-emoji">😊</span>
+                        <span id="nong-ice-status-text" class="theme-text-sec font-medium">กำลังเพลินกับบรรยากาศใน Zone Chill 🌿</span>
+                    </div>
+                </div>
+
+                <!-- Right Column: Main Gemini-Style Conversation Box -->
+                <div id="nong-ice-chatbox" class="lg:col-span-7 rounded-[28px] border border-emerald-500/25 shadow-inner overflow-hidden flex flex-col" style="background-color: var(--chat-bg);">
+                    <!-- Chat Box Header -->
+                    <div class="px-4 py-3 border-b border-current/10 flex items-center justify-between gap-2 bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-sky-500/10">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-sky-500 text-white flex items-center justify-center shadow-sm text-sm">
+                                ✦
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-bold text-sm sm:text-base tracking-tight bg-gradient-to-r from-emerald-600 to-teal-500 dark:from-emerald-300 dark:to-sky-300 bg-clip-text text-transparent">
+                                        แชทชิวๆ กับน้องไอซ์ AI
+                                    </h3>
+                                    <span id="ai-brain-status" class="px-2 py-0.5 text-[10px] font-medium rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                                        พร้อมคุยเล่น
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="clearChatHistory()" title="เริ่มบทสนทนาใหม่" class="px-2.5 py-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition text-xs flex items-center gap-1 theme-text-sec">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                                </svg>
+                                <span>คุยเรื่องใหม่</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Chat Messages Area -->
+                    <div id="chat-messages" class="chat-scroll flex-1 p-4 sm:p-5 space-y-4 overflow-y-auto max-h-[300px] min-h-[240px] text-sm">
+                        <div class="space-y-3">
+                            <div class="pl-1">
+                                <div class="text-base sm:text-lg font-bold bg-gradient-to-r from-emerald-600 via-teal-500 to-sky-500 dark:from-emerald-300 dark:via-teal-200 dark:to-sky-300 bg-clip-text text-transparent">
+                                    สวัสดีครับ! น้องไอซ์พร้อมคุยเล่นแล้ว ✨
+                                </div>
+                                <p class="text-xs theme-text-sec mt-0.5">ชวนคุยเล่น ระบายเรื่องเรียน/ทำงาน หรือถามหาพิกัดมุมนั่งชิวใน มมส. ม.ใหม่ ได้เลยนะ!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Prompt Chips -->
+                    <div class="px-4 py-2 flex items-center gap-1.5 overflow-x-auto border-t border-current/5">
+                        <button onclick="sendQuickPrompt('วันนี้เหนื่อยมาก ขอกำลังใจหน่อย')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-emerald-500/15 transition">🔋 ขอกำลังใจหน่อย</button>
+                        <button onclick="sendQuickPrompt('เล่ามุกชิวๆ ให้ฟังหน่อย')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-emerald-500/15 transition">😆 เล่ามุกตลก</button>
+                        <button onclick="sendQuickPrompt('ขอพิกัดที่นั่งปั่นงานใน มมส. หน่อย')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-emerald-500/15 transition">📍 พิกัดปั่นงาน มมส.</button>
+                        <button onclick="sendQuickPrompt('หิวแล้ว แถวหน้า ม.ใหม่ กินอะไรดี')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-emerald-500/15 transition">🍜 หิวแล้วกินอะไรดี</button>
+                    </div>
+
+                    <!-- Gemini-Style Pill Input Bar -->
+                    <form id="chat-form" onsubmit="handleChatSubmit(event)" class="p-3 sm:p-4 pt-2">
+                        <div class="flex items-end gap-2 bg-black/5 dark:bg-white/10 rounded-[24px] px-4 py-2 border border-current/10 focus-within:border-emerald-500/50 transition">
+                            <textarea id="chat-input" rows="1" placeholder="พิมพ์คุยเล่นหรือถามพิกัดสถานที่กับน้องไอซ์..." oninput="autoResizeTextarea(this)" onkeydown="handleInputKeydown(event)" class="flex-1 bg-transparent resize-none outline-none text-sm py-1.5 max-h-28 leading-relaxed"></textarea>
+                            <button type="submit" aria-label="ส่งข้อความ" class="w-9 h-9 rounded-full theme-accent-bg text-white flex items-center justify-center shrink-0 shadow-sm hover:scale-105 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             MSU CHILL ZONES SECTION (มมส. ม.ใหม่ / ขามเรียง)
+             ===================================================================== -->
+        <section>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <h3 class="text-xl sm:text-2xl font-bold">🌿 พิกัดนั่งชิว & อ่านหนังสือใน มมส. (ม.ใหม่)</h3>
+                        <span id="cloud-sync-badge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/20">
+                            💾 ข้อมูลพร้อมใช้งาน
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm theme-text-sec mt-0.5">เดินไปนั่งพักผ่อนหรือปั่นงานได้เลย ไม่ต้องจองล่วงหน้า</p>
+                </div>
+                <!-- Category Filter Buttons -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="filterZones('all')" data-filter="all" class="filter-btn theme-accent-bg text-white shadow-sm font-semibold px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition">ทั้งหมด</button>
+                    <button onclick="filterZones('work')" data-filter="work" class="filter-btn theme-card px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition">💻 นั่งทำงาน/อ่านหนังสือ</button>
+                    <button onclick="filterZones('nature')" data-filter="nature" class="filter-btn theme-card px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition">🌳 รับลมธรรมชาติ</button>
+                    <button onclick="filterZones('cafe')" data-filter="cafe" class="filter-btn theme-card px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition">🍵 คาเฟ่/ของกิน</button>
+                </div>
+            </div>
+
+            <!-- Zone Cards Grid -->
+            <div id="zones-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+    </main>
+
+    <!-- Zone Details Modal -->
+    <div id="zone-modal" onclick="if(event.target===this) closeModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div id="modal-content" class="theme-card rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto"></div>
+    </div>
+
+    <!-- Admin Login & Management Modal -->
+    <div id="admin-modal" onclick="if(event.target===this) closeAdminModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div class="theme-card rounded-3xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto border border-emerald-500/30">
+            <!-- Admin Modal Header -->
+            <div class="flex items-center justify-between pb-4 mb-5 border-b border-current/10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl theme-accent-bg text-white flex items-center justify-center text-lg shadow-sm">
+                        🛠️
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold">ระบบจัดการหลังบ้าน (Admin Panel)</h3>
+                        <p class="text-xs theme-text-sec">เพิ่มรูปภาพ แก้ไขข้อมูล และปักหมุดพิกัดสถานที่ใน Zone Chill</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center text-lg">✕</button>
+            </div>
+
+            <!-- View 1: Admin Login Form -->
+            <div id="admin-login-view" class="max-w-sm mx-auto py-4">
+                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <div class="text-center mb-2">
+                        <div class="text-3xl mb-2">🔐</div>
+                        <h4 class="font-bold text-base">เข้าสู่ระบบผู้ดูแลเว็บ</h4>
+                        <p class="text-xs theme-text-sec mt-1">กรุณากรอกรหัสผ่านแอดมินเพื่อจัดการข้อมูลสถานที่</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1.5">รหัสผ่านแอดมิน (PIN)</label>
+                        <input type="password" id="admin-password-input" placeholder="กรอกรหัสผ่าน..." required class="w-full px-4 py-2.5 rounded-2xl bg-black/5 dark:bg-white/10 border border-current/15 outline-none focus:border-emerald-500 text-center tracking-widest text-lg font-bold">
+                        <p id="admin-login-error" class="text-xs text-rose-500 mt-1.5 hidden text-center font-medium">❌ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-2xl theme-accent-bg text-white font-semibold shadow-md hover:opacity-95 transition">
+                        เข้าสู่ระบบแอดมิน
+                    </button>
+                </form>
+            </div>
+
+            <!-- View 2: Admin Dashboard (Add / Edit / Delete Places) -->
+            <div id="admin-dashboard-view" class="hidden space-y-6">
+                <!-- Top Action Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-500/10 p-3 rounded-2xl border border-emerald-500/20">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-200">✅ เข้าสู่ระบบแอดมินแล้ว</span>
+                        <span id="admin-sync-status" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 font-medium">💾 บันทึกลงเครื่องพร้อมใช้งาน</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="exportZonesJson()" class="text-xs px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold hover:bg-sky-500/25 transition">📤 สำรองข้อมูล (Export)</button>
+                        <label class="text-xs px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold hover:bg-indigo-500/25 transition cursor-pointer">
+                            📥 นำเข้าข้อมูล (Import)
+                            <input type="file" accept=".json" onchange="importZonesJson(event)" class="hidden">
+                        </label>
+                        <button type="button" onclick="resetDefaultZones()" class="text-xs px-3 py-1.5 rounded-xl border border-current/20 hover:bg-black/5 transition">🔄 รีเซ็ตเริ่มต้น</button>
+                        <button type="button" onclick="handleAdminLogout()" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 font-semibold hover:bg-rose-500/25 transition">ออกจากระบบ</button>
+                    </div>
+                </div>
+
+                <!-- Add / Edit Place Form -->
+                <form id="admin-zone-form" onsubmit="handleSaveZone(event)" class="p-4 sm:p-5 rounded-2xl bg-black/5 dark:bg-white/5 border border-current/10 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h4 id="admin-form-title" class="font-bold text-base">➕ เพิ่มสถานที่ใหม่</h4>
+                        <button type="button" id="cancel-edit-btn" onclick="resetAdminForm()" class="hidden text-xs px-3 py-1 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 font-medium">ยกเลิกการแก้ไข</button>
+                    </div>
+
+                    <input type="hidden" id="zone-edit-id">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">ชื่อสถานที่ *</label>
+                            <input type="text" id="zone-name-input" required placeholder="เช่น สวนข้างตึกคณะวิทยาศาสตร์" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">หมวดหมู่ *</label>
+                            <select id="zone-category-input" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                                <option value="work">💻 นั่งทำงาน / อ่านหนังสือ</option>
+                                <option value="nature">🌳 รับลมธรรมชาติ</option>
+                                <option value="cafe">🍵 คาเฟ่ / ของกิน</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">ไอคอน Emoji</label>
+                            <input type="text" id="zone-emoji-input" value="🌿" maxlength="4" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">สัญญาณอินเทอร์เน็ต / Wi-Fi</label>
+                            <input type="text" id="zone-wifi-input" placeholder="เช่น MSU-Net 500 Mbps" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">จุดปลั๊กไฟ</label>
+                            <input type="text" id="zone-power-input" placeholder="เช่น มีปลั๊กตามโต๊ะ" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">เมนูแนะนำใกล้เคียง</label>
+                            <input type="text" id="zone-drink-input" placeholder="เช่น ชาเขียวมัทฉะ & ขนมปังปิ้ง" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">📍 ปักหมุดทางไป (ลิงก์ Google Maps หรือพิกัด)</label>
+                            <input type="text" id="zone-map-input" placeholder="วางลิงก์ Google Maps หรือชื่อจุดปักหมุด" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <!-- Image Upload & URL Section -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold">🖼️ รูปภาพสถานที่ (อัปโหลดไฟล์รูป หรือ วางลิงก์ URL รูปภาพ)</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <input type="file" id="zone-image-file" accept="image/*" onchange="handleImageFileUpload(event)" class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
+                            <input type="url" id="zone-image-url" oninput="previewImageUrl(this.value)" placeholder="หรือวางลิงก์รูปภาพ https://..." class="w-full px-3.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-xs outline-none focus:border-emerald-500">
+                        </div>
+                        <div id="admin-image-preview-box" class="hidden relative w-full h-36 rounded-2xl overflow-hidden border border-current/15 mt-2">
+                            <img id="admin-image-preview" src="" alt="ตัวอย่างรูปภาพ" class="w-full h-full object-cover">
+                            <button type="button" onclick="clearAdminImage()" class="absolute top-2 right-2 px-2.5 py-1 rounded-xl bg-black/70 text-white text-xs hover:bg-black">ลบรูป</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">รายละเอียดบรรยากาศ *</label>
+                        <textarea id="zone-desc-input" rows="2" required placeholder="อธิบายบรรยากาศ จุดเด่น ความเงียบสงบ..." class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500"></textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" id="admin-submit-btn" class="px-5 py-2.5 rounded-2xl theme-accent-bg text-white text-sm font-semibold shadow-md hover:opacity-95 transition">
+                            💾 บันทึกสถานที่
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Existing Zones Management List -->
+                <div>
+                    <h4 class="font-bold text-sm sm:text-base mb-3">📋 รายการสถานที่ทั้งหมดในระบบ (<span id="admin-zone-count">0</span> แห่ง)</h4>
+                    <div id="admin-zones-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. ATMOSPHERE SWITCHER & PARTICLE ANIMATION ENGINE
+           ========================================================================= */
+        let currentAtmosphere = 'morning';
+        const atmosphereConfigs = {
+            morning: {
+                badge: '☀️ บรรยากาศตอนนี้: เช้าสดใส (Morning Breeze) — ลมเย็น แสงแดดอ่อนๆ เหมาะกับเริ่มต้นวัน',
+                temp: '25°C ลมโชย',
+                robotReaction: 'รับแสงแดดอุ่นๆ ยามเช้าใน มมส. สดชื่นจังเลยครับ! ☀️🌿'
+            },
+            sunset: {
+                badge: '🌅 บรรยากาศตอนนี้: ยามเย็นแสนชิว (Golden Sunset) — แสงสีส้มอบอุ่นริมสระขามเรียง',
+                temp: '27°C แดดร่มลมตก',
+                robotReaction: 'พระอาทิตย์กำลังตกแถวสระน้ำขามเรียง สวยโรแมนติกมากเลยครับ! 🌅✨'
+            },
+            rainy: {
+                badge: '🌧️ บรรยากาศตอนนี้: วันฝนพรำ (Rainy Cozy) — ไอเย็นหลังฝนตก นั่งหลบฝนอ่านหนังสือชิวๆ',
+                temp: '23°C เย็นฉ่ำ',
+                robotReaction: 'ฝนตกพรำๆ แบบนี้ หลบเข้าหอสมุดหรือนั่งจิบโกโก้อุ่นๆ กันนะครับ 🌧️☕'
+            },
+            night: {
+                badge: '🌙 บรรยากาศตอนนี้: กลางคืนดูดาว (Starry Night) — เงียบสงบ ใต้แสงไฟและหิ่งห้อยยามค่ำคืน',
+                temp: '21°C เย็นสบาย',
+                robotReaction: 'บรรยากาศตอนกลางคืนเงียบสงบ ดูดาวเพลินเลยครับ 🌙✨'
+            }
+        };
+
+        function setAtmosphere(mode, triggerRobot = true) {
+            if (!atmosphereConfigs[mode]) return;
+            currentAtmosphere = mode;
+            document.body.setAttribute('data-theme', mode);
+
+            document.querySelectorAll('.atmos-btn').forEach(btn => {
+                if (btn.dataset.atmosBtn === mode) {
+                    btn.classList.add('bg-white', 'text-emerald-800', 'shadow-sm');
+                    btn.classList.remove('opacity-75');
+                } else {
+                    btn.classList.remove('bg-white', 'text-emerald-800', 'shadow-sm');
+                    btn.classList.add('opacity-75');
+                }
+            });
+
+            const cfg = atmosphereConfigs[mode];
+            const badgeEl = document.getElementById('atmosphere-status-badge');
+            const tempEl = document.getElementById('park-temp');
+            if (badgeEl) badgeEl.innerHTML = `<span>${cfg.badge}</span>`;
+            if (tempEl) tempEl.textContent = cfg.temp;
+
+            initParticles();
+
+            if (triggerRobot && typeof setRobotEmotion === 'function') {
+                setRobotEmotion('happy', cfg.robotReaction);
+            }
+        }
+
+        const canvas = document.getElementById('atmosphere-canvas');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        let particles = [];
+
+        function resizeAtmosphereCanvas() {
+            if (!canvas) return;
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeAtmosphereCanvas);
+
+        function initParticles() {
+            if (!canvas) return;
+            resizeAtmosphereCanvas();
+            particles = [];
+            const count = currentAtmosphere === 'rainy' ? 75 : 28;
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: currentAtmosphere === 'rainy' ? (Math.random() * 1.5 + 1) : (Math.random() * 5 + 3),
+                    speedX: currentAtmosphere === 'rainy' ? -1.2 : (Math.random() * 0.8 - 0.3),
+                    speedY: currentAtmosphere === 'rainy' ? (Math.random() * 7 + 8) : (currentAtmosphere === 'night' ? (Math.random() * 0.4 - 0.2) : (Math.random() * 0.9 + 0.4)),
+                    angle: Math.random() * Math.PI * 2,
+                    spin: Math.random() * 0.03 - 0.015,
+                    alpha: Math.random() * 0.6 + 0.25
+                });
+            }
+        }
+
+        function animateAtmosphere() {
+            if (!canvas || !ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(p => {
+                p.x += p.speedX + (currentAtmosphere !== 'rainy' ? Math.sin(p.angle) * 0.35 : 0);
+                p.y += p.speedY;
+                p.angle += p.spin;
+
+                if (p.y > canvas.height + 15) {
+                    p.y = -15;
+                    p.x = Math.random() * canvas.width;
+                }
+                if (p.x > canvas.width + 15) p.x = -15;
+                if (p.x < -15) p.x = canvas.width + 15;
+                if (currentAtmosphere === 'night' && p.y < -15) p.y = canvas.height + 15;
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+
+                if (currentAtmosphere === 'rainy') {
+                    ctx.strokeStyle = '#64748b';
+                    ctx.lineWidth = p.size;
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p.x - 2, p.y + 14);
+                    ctx.stroke();
+                } else if (currentAtmosphere === 'night') {
+                    ctx.fillStyle = '#fde047';
+                    ctx.shadowColor = '#facc15';
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size * 0.55, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (currentAtmosphere === 'sunset') {
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.fillStyle = '#fb923c';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, p.size, p.size * 0.5, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+                    ctx.fillStyle = '#4ade80';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            });
+
+            requestAnimationFrame(animateAtmosphere);
+        }
+
+        /* =========================================================================
+           2. MSU (ม.ใหม่ / ขามเรียง) CHILL ZONES DATA & VERCEL STORAGE SYNC
+           ========================================================================= */
+        const defaultSuanChillZones = [
+            {
+                id: 'msu-library',
+                name: 'สำนักวิทยบริการ (หอสมุดกลาง มมส.)',
+                category: 'work',
+                categoryLabel: 'นั่งทำงาน / อ่านหนังสือ',
+                emoji: '📚',
+                colorGradient: 'from-emerald-500 to-teal-600',
+                image: 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=800&q=80',
+                mapUrl: 'https://maps.google.com/?q=สำนักวิทยบริการ+มหาวิทยาลัยมหาสารคาม',
+                description: 'โซน Co-working Space แอร์เย็นฉ่ำ บรรยากาศเงียบสงบ มีโต๊ะนั่งเดี่ยวและกลุ่มพร้อมปลั๊กไฟครบครัน เหมาะกับการอ่านหนังสือช่วงสอบและปั่นโปรเจกต์',
+                wifi: 'MSU-Net 500 Mbps (แรงมาก)',
+                powerOutlets: 'มีปลั๊กไฟเกือบทุกโต๊ะ',
+                drink: 'ชาเขียวเย็น & อเมริกาโน่ ร้านใต้หอสมุด'
+            },
+            {
+                id: 'kham-riang-pond',
+                name: 'สวนสุขภาพ & สระน้ำขามเรียง (หลังหอพัก)',
+                category: 'nature',
+                categoryLabel: 'รับลมธรรมชาติ',
+                emoji: '🌅',
+                colorGradient: 'from-amber-500 to-orange-500',
+                image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
+                mapUrl: 'https://maps.google.com/?q=มหาวิทยาลัยมหาสารคาม+ขามเรียง',
+                description: 'จุดชมพระอาทิตย์ตกยอดฮิตของชาว มมส. ลมพัดเย็นตลอดช่วงเย็น มีทางเดินรอบสระน้ำและม้านั่งใต้ร่มไม้สำหรับพักสายตาจากหน้าจอ',
+                wifi: 'สัญญาณมือถือ 5G เต็มขีด',
+                powerOutlets: 'ไม่มีปลั๊ก (เหมาะพักผ่อน/เดินเล่น)',
+                drink: 'น้ำผลไม้ปั่น & ลูกชิ้นทอดหน้าหอพัก'
+            },
+            {
+                id: 'it-faculty-garden',
+                name: 'สวนร่มไม้ & ลานใต้ตึกคณะ IT',
+                category: 'work',
+                categoryLabel: 'นั่งทำงาน / โค้ดดิ้ง',
+                emoji: '💻',
+                colorGradient: 'from-sky-500 to-indigo-600',
+                image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
+                mapUrl: 'https://maps.google.com/?q=คณะวิทยาการสารสนเทศ+มหาวิทยาลัยมหาสารคาม',
+                description: 'มุมโปรดของสายไอทีและคนชอบนั่งทำงานรับลมธรรมชาติ โต๊ะม้าหินเยอะ ร่มรื่นด้วยต้นไม้ใหญ่ และสัญญาณ MSU-Net แรงเป็นพิเศษ',
+                wifi: 'MSU-Net 600 Mbps',
+                powerOutlets: 'มีจุดปลั๊กตามเสาและโซนใต้ตึก',
+                drink: 'โกโก้เย็นเข้มข้น ร้านสวัสดิการคณะ'
+            },
+            {
+                id: 'walai-rukhawet',
+                name: 'สวนพฤกษศาสตร์ สถาบันวิจัยวลัยรุกขเวช',
+                category: 'nature',
+                categoryLabel: 'รับลมธรรมชาติ',
+                emoji: '🌳',
+                colorGradient: 'from-green-600 to-lime-600',
+                image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=80',
+                mapUrl: 'https://maps.google.com/?q=สถาบันวิจัยวลัยรุกขเวช+มหาวิทยาลัยมหาสารคาม',
+                description: 'พื้นที่สีเขียวขนาดใหญ่ที่ร่มรื่นและเงียบสงบที่สุดแห่งหนึ่งใน ม.ใหม่ เต็มไปด้วยต้นไม้ใหญ่ เสียงนกร้อง และทางเดินศึกษาธรรมชาติ',
+                wifi: 'สัญญาณ 4G/5G',
+                powerOutlets: 'ไม่มีปลั๊ก (เน้นฮีลใจใกล้ชิดธรรมชาติ)',
+                drink: 'น้ำสมุนไพรเย็นๆ หรือพกกระบอกน้ำส่วนตัว'
+            },
+            {
+                id: 'atthasilp-lawn',
+                name: 'ลานอัฐศิลป์ & สวนหย่อมหน้าอาคารบรมฯ',
+                category: 'nature',
+                categoryLabel: 'รับลมธรรมชาติ',
+                emoji: '🍃',
+                colorGradient: 'from-teal-500 to-emerald-600',
+                image: 'https://images.unsplash.com/photo-1519331379826-f10be5486c6f?auto=format&fit=crop&w=800&q=80',
+                mapUrl: 'https://maps.google.com/?q=อาคารบรมราชกุมารี+มหาวิทยาลัยมหาสารคาม',
+                description: 'แลนด์มาร์กใจกลาง ม.ใหม่ สนามหญ้ากว้างขวางและสวนหย่อมร่มรื่น เหมาะมานั่งเล่นพูดคุยกับเพื่อนหรือรับลมเย็นช่วงบ่ายแก่ๆ',
+                wifi: 'MSU-Net ครอบคลุมพื้นที่',
+                powerOutlets: 'มีจุดชาร์จบริเวณอาคารใกล้เคียง',
+                drink: 'ชาไทยเย็น & ขนมปังปิ้ง'
+            },
+            {
+                id: 'front-msu-cafe',
+                name: 'โซนสวนหน้าหอพัก & คาเฟ่เปิดดึกหน้า ม.ใหม่',
+                category: 'cafe',
+                categoryLabel: 'คาเฟ่ / นั่งดึก',
+                emoji: '🍵',
+                colorGradient: 'from-rose-500 to-amber-600',
+                image: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80',
+                mapUrl: 'https://maps.google.com/?q=หน้ามหาวิทยาลัยมหาสารคาม+ขามเรียง',
+                description: 'โซนคาเฟ่และร้านนั่งชิวบรรยากาศสวนหน้า ม.ใหม่ เหมาะกับสายนอนดึกที่อยากเปลี่ยนบรรยากาศมานั่งปั่นงาน ฟังเพลงเบาๆ หรือหาของกินอุ่นๆ',
+                wifi: 'Wi-Fi ร้านความเร็วสูง',
+                powerOutlets: 'มีปลั๊กบริการทุกมุมโต๊ะ',
+                drink: 'มัทฉะลาเต้เย็น & โทสต์อบร้อน'
+            }
+        ];
+
+        const STORAGE_KEY = 'zone_chill_msu_zones_v3';
+        let suanChillZones = [];
+        let currentFilter = 'all';
+
+        function updateSyncStatusUI(text) {
+            const badge = document.getElementById('cloud-sync-badge');
+            const adminBadge = document.getElementById('admin-sync-status');
+            if (badge) badge.textContent = text;
+            if (adminBadge) adminBadge.textContent = text;
+        }
+
+        async function loadZonesData() {
+            // 1. โหลดข้อมูลในเครื่องขึ้นมาก่อนเพื่อความรวดเร็ว
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        suanChillZones = parsed;
+                    }
+                }
+            } catch (e) {}
+
+            if (suanChillZones.length === 0) {
+                suanChillZones = JSON.parse(JSON.stringify(defaultSuanChillZones));
+            }
+            renderZones(currentFilter);
+
+            // 2. ดึงข้อมูลล่าสุดจาก Vercel Storage (/api/zones) เพื่อให้ทุกคนเห็นข้อมูลตรงกัน
+            try {
+                const res = await fetch('/api/zones');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data.zones) && data.zones.length > 0) {
+                        suanChillZones = data.zones;
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(suanChillZones));
+                        renderZones(currentFilter);
+                        if (isAdminLoggedIn) renderAdminZonesList();
+                    }
+                    updateSyncStatusUI('☁️ เชื่อมต่อ Vercel Storage ออนไลน์');
+                }
+            } catch (e) {
+                updateSyncStatusUI('💾 บันทึกถาวรในเครื่อง');
+            }
+        }
+
+        async function saveZonesData() {
+            // 1. บันทึกลงเครื่องทันที
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(suanChillZones));
+            } catch (e) {
+                console.warn('LocalStorage quota warning:', e);
+            }
+
+            // 2. ส่งขึ้น Vercel Storage (/api/zones) เพื่อให้ทุกคนเห็นข้อมูลใหม่พร้อมกัน
+            try {
+                const res = await fetch('/api/zones', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ zones: suanChillZones, pin: '1234' })
+                });
+                if (res.ok) {
+                    updateSyncStatusUI('☁️ บันทึกขึ้น Vercel Storage สำเร็จ');
+                }
+            } catch (e) {
+                updateSyncStatusUI('💾 บันทึกลงเครื่องเรียบร้อย');
+            }
+        }
+
+        function getMapHref(zone) {
+            if (zone.mapUrl && zone.mapUrl.trim() !== '') {
+                const raw = zone.mapUrl.trim();
+                if (raw.startsWith('http://') || raw.startsWith('https://')) {
+                    return raw;
+                }
+                return `https://maps.google.com/?q=${encodeURIComponent(raw)}`;
+            }
+            return `https://maps.google.com/?q=${encodeURIComponent(zone.name + ' มหาวิทยาลัยมหาสารคาม')}`;
+        }
+
+        function renderZones(filter = currentFilter) {
+            currentFilter = filter;
+            const grid = document.getElementById('zones-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const filtered = filter === 'all'
+                ? suanChillZones
+                : suanChillZones.filter(z => z.category === filter);
+
+            filtered.forEach(zone => {
+                const mapHref = getMapHref(zone);
+                const card = document.createElement('div');
+                card.className = 'theme-card rounded-3xl overflow-hidden flex flex-col justify-between shadow-sm';
+                card.innerHTML = `
+                    <div>
+                        ${zone.image ? `
+                        <div class="relative h-40 w-full overflow-hidden bg-emerald-900/10">
+                            <img src="${zone.image}" alt="${escapeHtml(zone.name)}" onerror="this.parentElement.style.display='none'" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105">
+                            <span class="absolute top-3 right-3 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/90 text-emerald-900 shadow-sm backdrop-blur-sm">${zone.categoryLabel}</span>
+                            <div class="absolute bottom-2.5 left-3 w-9 h-9 rounded-xl bg-gradient-to-br ${zone.colorGradient} text-white flex items-center justify-center text-lg shadow-md">
+                                ${zone.emoji}
+                            </div>
+                        </div>
+                        ` : `
+                        <div class="p-5 pb-0 flex items-start justify-between gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${zone.colorGradient} text-white flex items-center justify-center text-2xl shadow-sm shrink-0">
+                                ${zone.emoji}
+                            </div>
+                            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full theme-badge">${zone.categoryLabel}</span>
+                        </div>
+                        `}
+                        <div class="p-5 ${zone.image ? 'pt-4' : 'pt-3'} pb-2">
+                            <h4 class="font-bold text-base sm:text-lg mb-1.5">${escapeHtml(zone.name)}</h4>
+                            <p class="text-xs sm:text-sm theme-text-sec line-clamp-3 leading-relaxed">${escapeHtml(zone.description)}</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 pt-3 mt-2 border-t border-current/10 flex items-center justify-between gap-2">
+                        <a href="${mapHref}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-500/25 transition flex items-center gap-1">
+                            <span>📍</span><span>ปักหมุดทางไป</span>
+                        </a>
+                        <button onclick="openZoneModal('${zone.id}')" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-xl theme-accent-bg text-white shadow-sm hover:opacity-95 transition">
+                            ดูรายละเอียด
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterZones(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.classList.add('theme-accent-bg', 'text-white', 'shadow-sm', 'font-semibold');
+                    btn.classList.remove('theme-card');
+                } else {
+                    btn.classList.remove('theme-accent-bg', 'text-white', 'shadow-sm', 'font-semibold');
+                    btn.classList.add('theme-card');
+                }
+            });
+            renderZones(category);
+        }
+
+        function openZoneModal(zoneId) {
+            const zone = suanChillZones.find(z => z.id === zoneId);
+            if (!zone) return;
+            const mapHref = getMapHref(zone);
+            const modal = document.getElementById('zone-modal');
+            const content = document.getElementById('modal-content');
+            content.innerHTML = `
+                ${zone.image ? `
+                <div class="w-full h-44 rounded-2xl overflow-hidden mb-4 border border-current/10">
+                    <img src="${zone.image}" alt="${escapeHtml(zone.name)}" onerror="this.parentElement.style.display='none'" class="w-full h-full object-cover">
+                </div>
+                ` : ''}
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${zone.colorGradient} text-white flex items-center justify-center text-2xl shadow-md shrink-0">
+                        ${zone.emoji}
+                    </div>
+                    <div>
+                        <span class="text-xs px-2.5 py-0.5 rounded-full theme-badge font-semibold">${zone.categoryLabel}</span>
+                        <h3 class="text-lg sm:text-xl font-bold mt-1">${escapeHtml(zone.name)}</h3>
+                    </div>
+                </div>
+                <p class="text-sm theme-text-sec leading-relaxed mb-4">${escapeHtml(zone.description)}</p>
+                <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 mb-5 space-y-2 text-xs sm:text-sm">
+                    <div class="font-semibold text-emerald-700 dark:text-emerald-300">ข้อมูลจุดนั่งชิว (เข้าใช้งานได้เลย ไม่ต้องจองล่วงหน้า)</div>
+                    <div class="flex justify-between gap-2">
+                        <span class="theme-text-sec shrink-0">📶 อินเทอร์เน็ต:</span>
+                        <span class="font-medium text-right">${escapeHtml(zone.wifi || '-')}</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="theme-text-sec shrink-0">🔌 จุดชาร์จไฟ:</span>
+                        <span class="font-medium text-right">${escapeHtml(zone.powerOutlets || '-')}</span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="theme-text-sec shrink-0">🍹 เมนูแนะนำใกล้ๆ:</span>
+                        <span class="font-medium text-right">${escapeHtml(zone.drink || '-')}</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <a href="${mapHref}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl text-sm font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 transition flex items-center gap-1.5">
+                        <span>📍</span><span>เปิดแผนที่ปักหมุด</span>
+                    </a>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button onclick="closeModal(); askRobotAboutZone('${zone.id}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-current/20 hover:bg-black/5">🤖 ถามน้องไอซ์</button>
+                        <button onclick="closeModal()" class="theme-accent-bg text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-md">ปิด</button>
+                    </div>
+                </div>
+            `;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('zone-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function askRobotAboutZone(zoneId) {
+            const zone = suanChillZones.find(z => z.id === zoneId);
+            if (!zone) return;
+            focusMainChat();
+            sendQuickPrompt(`ขอพิกัดและจุดเด่นของ "${zone.name}" หน่อยครับ`);
+        }
+
+        /* =========================================================================
+           3. ADMIN PANEL SYSTEM (LOGIN PIN: 1234, ADD/EDIT/IMAGE/MAP PIN)
+           ========================================================================= */
+        let isAdminLoggedIn = false;
+        let currentUploadedImageBase64 = '';
+
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            updateAdminModalView();
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateAdminModalView() {
+            const loginView = document.getElementById('admin-login-view');
+            const dashView = document.getElementById('admin-dashboard-view');
+            const errEl = document.getElementById('admin-login-error');
+            if (errEl) errEl.classList.add('hidden');
+
+            if (isAdminLoggedIn) {
+                loginView.classList.add('hidden');
+                dashView.classList.remove('hidden');
+                renderAdminZonesList();
+            } else {
+                loginView.classList.remove('hidden');
+                dashView.classList.add('hidden');
+                const pwInput = document.getElementById('admin-password-input');
+                if (pwInput) {
+                    pwInput.value = '';
+                    setTimeout(() => pwInput.focus(), 100);
+                }
+            }
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const pw = document.getElementById('admin-password-input').value.trim();
+            const errEl = document.getElementById('admin-login-error');
+
+            if (pw === '1234') {
+                isAdminLoggedIn = true;
+                errEl.classList.add('hidden');
+                updateAdminModalView();
+                setRobotEmotion('happy', 'ยินดีต้อนรับแอดมินครับ! พร้อมจัดการสถานที่ใน Zone Chill แล้ว 🛠️✨');
+            } else {
+                errEl.classList.remove('hidden');
+                setRobotEmotion('confused', 'เอ๊ะ? รหัสผ่านแอดมินไม่ถูกต้อง ลองใหม่อีกทีนะครับ 😵‍💫');
+            }
+        }
+
+        function handleAdminLogout() {
+            isAdminLoggedIn = false;
+            resetAdminForm();
+            updateAdminModalView();
+            setRobotEmotion('neutral', 'ออกจากโหมดแอดมินเรียบร้อยครับ 🌿');
+        }
+
+        function handleImageFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxW = 600;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxW) {
+                        h = Math.round((h * maxW) / w);
+                        w = maxW;
+                    }
+                    const c = document.createElement('canvas');
+                    c.width = w;
+                    c.height = h;
+                    c.getContext('2d').drawImage(img, 0, 0, w, h);
+                    currentUploadedImageBase64 = c.toDataURL('image/jpeg', 0.72);
+                    document.getElementById('zone-image-url').value = '';
+                    showAdminImagePreview(currentUploadedImageBase64);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function previewImageUrl(url) {
+            if (url && url.trim().startsWith('http')) {
+                currentUploadedImageBase64 = '';
+                document.getElementById('zone-image-file').value = '';
+                showAdminImagePreview(url.trim());
+            } else if (!currentUploadedImageBase64) {
+                clearAdminImage();
+            }
+        }
+
+        function showAdminImagePreview(src) {
+            const box = document.getElementById('admin-image-preview-box');
+            const img = document.getElementById('admin-image-preview');
+            img.src = src;
+            box.classList.remove('hidden');
+        }
+
+        function clearAdminImage() {
+            currentUploadedImageBase64 = '';
+            document.getElementById('zone-image-file').value = '';
+            document.getElementById('zone-image-url').value = '';
+            document.getElementById('admin-image-preview-box').classList.add('hidden');
+            document.getElementById('admin-image-preview').src = '';
+        }
+
+        function resetAdminForm() {
+            document.getElementById('admin-zone-form').reset();
+            document.getElementById('zone-edit-id').value = '';
+            document.getElementById('zone-emoji-input').value = '🌿';
+            document.getElementById('admin-form-title').textContent = '➕ เพิ่มสถานที่ใหม่';
+            document.getElementById('admin-submit-btn').textContent = '💾 บันทึกสถานที่';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            clearAdminImage();
+        }
+
+        async function handleSaveZone(e) {
+            e.preventDefault();
+            const editId = document.getElementById('zone-edit-id').value;
+            const name = document.getElementById('zone-name-input').value.trim();
+            const category = document.getElementById('zone-category-input').value;
+            const emoji = document.getElementById('zone-emoji-input').value.trim() || '🌿';
+            const wifi = document.getElementById('zone-wifi-input').value.trim() || 'สัญญาณ 4G/5G';
+            const powerOutlets = document.getElementById('zone-power-input').value.trim() || 'ไม่มีปลั๊กไฟ';
+            const drink = document.getElementById('zone-drink-input').value.trim() || 'เครื่องดื่มเย็นๆ';
+            const mapUrl = document.getElementById('zone-map-input').value.trim();
+            const description = document.getElementById('zone-desc-input').value.trim();
+            const urlInput = document.getElementById('zone-image-url').value.trim();
+
+            const categoryMeta = {
+                work: { label: 'นั่งทำงาน / อ่านหนังสือ', gradient: 'from-emerald-500 to-teal-600' },
+                nature: { label: 'รับลมธรรมชาติ', gradient: 'from-green-600 to-lime-600' },
+                cafe: { label: 'คาเฟ่ / ของกิน', gradient: 'from-rose-500 to-amber-600' }
+            };
+            const meta = categoryMeta[category] || categoryMeta.nature;
+
+            let finalImage = currentUploadedImageBase64 || urlInput;
+
+            if (editId) {
+                const idx = suanChillZones.findIndex(z => z.id === editId);
+                if (idx !== -1) {
+                    if (!finalImage && document.getElementById('admin-image-preview').src && !document.getElementById('admin-image-preview-box').classList.contains('hidden')) {
+                        finalImage = document.getElementById('admin-image-preview').src;
+                    }
+                    suanChillZones[idx] = {
+                        ...suanChillZones[idx],
+                        name,
+                        category,
+                        categoryLabel: meta.label,
+                        emoji,
+                        colorGradient: meta.gradient,
+                        image: finalImage,
+                        mapUrl,
+                        description,
+                        wifi,
+                        powerOutlets,
+                        drink
+                    };
+                }
+                setRobotEmotion('happy', `อัปเดตข้อมูล "${name}" เรียบร้อยแล้วครับ! ✨`);
+            } else {
+                const newZone = {
+                    id: 'zone-' + Date.now(),
+                    name,
+                    category,
+                    categoryLabel: meta.label,
+                    emoji,
+                    colorGradient: meta.gradient,
+                    image: finalImage,
+                    mapUrl,
+                    description,
+                    wifi,
+                    powerOutlets,
+                    drink
+                };
+                suanChillZones.unshift(newZone);
+                setRobotEmotion('happy', `เพิ่มสถานที่ใหม่ "${name}" และเรียนรู้พิกัดเรียบร้อยแล้วครับ! 🎉`);
+            }
+
+            await saveZonesData();
+            renderZones(currentFilter);
+            renderAdminZonesList();
+            resetAdminForm();
+        }
+
+        function editZoneById(zoneId) {
+            const zone = suanChillZones.find(z => z.id === zoneId);
+            if (!zone) return;
+
+            document.getElementById('zone-edit-id').value = zone.id;
+            document.getElementById('zone-name-input').value = zone.name;
+            document.getElementById('zone-category-input').value = zone.category;
+            document.getElementById('zone-emoji-input').value = zone.emoji || '🌿';
+            document.getElementById('zone-wifi-input').value = zone.wifi || '';
+            document.getElementById('zone-power-input').value = zone.powerOutlets || '';
+            document.getElementById('zone-drink-input').value = zone.drink || '';
+            document.getElementById('zone-map-input').value = zone.mapUrl || '';
+            document.getElementById('zone-desc-input').value = zone.description || '';
+
+            currentUploadedImageBase64 = '';
+            document.getElementById('zone-image-file').value = '';
+            if (zone.image) {
+                if (zone.image.startsWith('data:image')) {
+                    currentUploadedImageBase64 = zone.image;
+                    document.getElementById('zone-image-url').value = '';
+                } else {
+                    document.getElementById('zone-image-url').value = zone.image;
+                }
+                showAdminImagePreview(zone.image);
+            } else {
+                clearAdminImage();
+            }
+
+            document.getElementById('admin-form-title').textContent = `✏️ แก้ไขสถานที่: ${zone.name}`;
+            document.getElementById('admin-submit-btn').textContent = '💾 บันทึกการแก้ไข';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+            document.getElementById('admin-zone-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        async function deleteZoneById(zoneId) {
+            const idx = suanChillZones.findIndex(z => z.id === zoneId);
+            if (idx === -1) return;
+            const removed = suanChillZones.splice(idx, 1)[0];
+            await saveZonesData();
+            renderZones(currentFilter);
+            renderAdminZonesList();
+            if (document.getElementById('zone-edit-id').value === zoneId) {
+                resetAdminForm();
+            }
+            setRobotEmotion('surprised', `ลบสถานที่ "${removed.name}" ออกจากรายการแล้วครับ`);
+        }
+
+        async function resetDefaultZones() {
+            suanChillZones = JSON.parse(JSON.stringify(defaultSuanChillZones));
+            await saveZonesData();
+            renderZones(currentFilter);
+            renderAdminZonesList();
+            resetAdminForm();
+            setRobotEmotion('happy', 'รีเซ็ตข้อมูลสถานที่กลับเป็นค่าเริ่มต้นเรียบร้อยครับ! 🌿');
+        }
+
+        function exportZonesJson() {
+            const dataStr = JSON.stringify(suanChillZones, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'zone-chill-places.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            setRobotEmotion('happy', 'ส่งออกไฟล์ข้อมูลสถานที่เรียบร้อยครับ! 📤✨');
+        }
+
+        function importZonesJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported) && imported.length > 0) {
+                        suanChillZones = imported;
+                        await saveZonesData();
+                        renderZones(currentFilter);
+                        renderAdminZonesList();
+                        setRobotEmotion('happy', `นำเข้าสถานที่ทั้งหมด ${imported.length} แห่งเรียบร้อยแล้วครับ! 📥🎉`);
+                    }
+                } catch (err) {
+                    setRobotEmotion('confused', 'เอ๊ะ? ไฟล์ที่เลือกไม่ใช่ไฟล์ข้อมูลของ Zone Chill ครับ 😵‍💫');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function renderAdminZonesList() {
+            const listEl = document.getElementById('admin-zones-list');
+            const countEl = document.getElementById('admin-zone-count');
+            if (!listEl) return;
+            if (countEl) countEl.textContent = suanChillZones.length;
+
+            listEl.innerHTML = '';
+            suanChillZones.forEach(zone => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-current/10';
+                item.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        ${zone.image ? `<img src="${zone.image}" alt="" onerror="this.style.display='none'" class="w-11 h-11 rounded-xl object-cover shrink-0">` : `<div class="w-11 h-11 rounded-xl bg-emerald-500/20 flex items-center justify-center text-xl shrink-0">${zone.emoji}</div>`}
+                        <div class="min-w-0">
+                            <div class="font-bold text-xs sm:text-sm truncate">${escapeHtml(zone.name)}</div>
+                            <div class="text-[11px] theme-text-sec truncate">${zone.categoryLabel} • ${zone.mapUrl ? '📍 ปักหมุดแล้ว' : '📍 พิกัดอัตโนมัติ'}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="editZoneById('${zone.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition">แก้ไข</button>
+                        <button type="button" onclick="deleteZoneById('${zone.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-300 hover:bg-rose-500/25 transition">ลบ</button>
+                    </div>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+        /* =========================================================================
+           4. NONG ICE ROBOT EXPRESSIONS & AUTONOMOUS BEHAVIORS
+           ========================================================================= */
+        const robotFaces = {
+            happy: `
+                <path d="M96 106 Q104 95 112 106" stroke="#a7f3d0" stroke-width="4.5" stroke-linecap="round" fill="none" />
+                <path d="M148 106 Q156 95 164 106" stroke="#a7f3d0" stroke-width="4.5" stroke-linecap="round" fill="none" />
+                <path d="M121 115 Q130 124 139 115" stroke="#a7f3d0" stroke-width="4" stroke-linecap="round" fill="none" />
+            `,
+            sparkle: `
+                <circle cx="104" cy="102" r="7.5" fill="#a7f3d0" />
+                <circle cx="101" cy="99" r="2.5" fill="#263238" />
+                <circle cx="156" cy="102" r="7.5" fill="#a7f3d0" />
+                <circle cx="153" cy="99" r="2.5" fill="#263238" />
+                <path d="M120 115 Q130 126 140 115 Z" fill="#a7f3d0" />
+            `,
+            love: `
+                <path d="M104 109 C95 101, 95 93, 101 93 C103 93, 104 96, 104 96 C104 96, 105 93, 107 93 C113 93, 113 101, 104 109 Z" fill="#ff8fa3" />
+                <path d="M156 109 C147 101, 147 93, 153 93 C155 93, 156 96, 156 96 C156 96, 157 93, 159 93 C165 93, 165 101, 156 109 Z" fill="#ff8fa3" />
+                <path d="M122 116 Q130 124 138 116" stroke="#a7f3d0" stroke-width="4" stroke-linecap="round" fill="none" />
+            `,
+            calm: `
+                <path d="M96 102 Q104 109 112 102" stroke="#a7f3d0" stroke-width="4" stroke-linecap="round" fill="none" />
+                <path d="M148 102 Q156 109 164 102" stroke="#a7f3d0" stroke-width="4" stroke-linecap="round" fill="none" />
+                <circle cx="130" cy="117" r="3.5" fill="#a7f3d0" />
+            `,
+            curious: `
+                <circle cx="104" cy="102" r="6.5" fill="#a7f3d0" />
+                <path d="M148 104 Q156 96 164 104" stroke="#a7f3d0" stroke-width="4.5" stroke-linecap="round" fill="none" />
+                <path d="M124 117 Q130 114 136 117" stroke="#a7f3d0" stroke-width="3.8" stroke-linecap="round" fill="none" />
+            `,
+            surprised: `
+                <circle cx="104" cy="101" r="8" fill="#a7f3d0" />
+                <circle cx="156" cy="101" r="8" fill="#a7f3d0" />
+                <ellipse cx="130" cy="118" rx="5.5" ry="7" fill="#a7f3d0" />
+            `,
+            confused: `
+                <line x1="96" y1="98" x2="112" y2="105" stroke="#a7f3d0" stroke-width="4.2" stroke-linecap="round" />
+                <circle cx="156" cy="103" r="6.5" fill="#a7f3d0" />
+                <path d="M121 118 Q126 114 130 118 Q134 122 139 118" stroke="#a7f3d0" stroke-width="3.5" stroke-linecap="round" fill="none" />
+            `,
+            sleepy: `
+                <line x1="96" y1="104" x2="112" y2="104" stroke="#a7f3d0" stroke-width="4" stroke-linecap="round" />
+                <line x1="148" y1="104" x2="164" y2="104" stroke="#a7f3d0" stroke-width="4" stroke-linecap="round" />
+                <circle cx="130" cy="117" r="4" fill="#a7f3d0" opacity="0.85" />
+            `
+        };
+
+        const cozyIdleSequence = [
+            { pose: 'pose-wave', face: 'happy', emoji: '👋', particle: '🌿', status: 'ทักทายชาว มมส. ทุกคนครับ 🌿', speech: 'สวัสดีครับ! วันนี้ออกไปนั่งรับลมเย็นๆ ใน ม.ใหม่ กันไหม? 🌿' },
+            { pose: 'pose-drink', face: 'calm', emoji: '🍵', particle: '🍵', status: 'กำลังจิบมัทฉะอุ่นๆ 🍵', speech: 'จิบมัทฉะอุ่นๆ ใต้ร่มไม้ ช่วยให้สมองโล่งขึ้นเยอะเลยนะ' },
+            { pose: 'pose-read', face: 'curious', emoji: '📖', particle: '📖', status: 'กำลังอ่านหนังสือเงียบๆ 📖', speech: 'หามุมเงียบๆ ในหอสมุดอ่านหนังสือสักบทก็ชิวดีเหมือนกัน' },
+            { pose: 'pose-music', face: 'happy', emoji: '🎧', particle: '♪', status: 'กำลังฟังเพลงโลไฟชิวๆ 🎧', speech: 'ใส่หูฟังเปิดเพลงเบาๆ แล้วมองดูใบไม้ไหวตามลม เพลินสุดๆ!' },
+            { pose: 'pose-flower', face: 'love', emoji: '🌼', particle: '🌼', status: 'ยื่นดอกไม้ให้กำลังใจ 🌼', speech: 'แวะมาพักสายตาจากหน้าจอแล้วสูดอากาศบริสุทธิ์ด้วยกันนะ' },
+            { pose: 'pose-cheer', face: 'sparkle', emoji: '✨', particle: '✨', status: 'อารมณ์ดีสุดๆ ✨', speech: 'ช่วงเย็นแถวสระน้ำขามเรียงลมกำลังเย็นเลย ออกไปเดินเล่นกัน!' },
+            { pose: 'pose-sleepy', face: 'sleepy', emoji: '💤', particle: 'zZ', status: 'ลมพัดเย็นจนเริ่มเคลิ้ม 💤', speech: 'ลมพัดเย็นสบายจนเริ่มเคลิ้มอยากงีบสักงีบแล้วสิ... 💤' }
+        ];
+
+        let currentEmotion = 'neutral';
+        let cozyIdleIndex = 0;
+        let idleTimer = null;
+
+        function updateSpeechBubble(text) {
+            const bubble = document.getElementById('robot-speech-bubble');
+            if (bubble && text) {
+                bubble.textContent = text;
+            }
+        }
+
+        function spawnRobotParticle(symbol) {
+            const stage = document.getElementById('robot-stage');
+            if (!stage) return;
+            const el = document.createElement('span');
+            el.className = 'floating-particle';
+            el.textContent = symbol;
+            el.style.left = (55 + Math.random() * 100) + 'px';
+            el.style.top = (45 + Math.random() * 35) + 'px';
+            stage.appendChild(el);
+            setTimeout(() => el.remove(), 1800);
+        }
+
+        function setRobotEmotion(emotion = 'neutral', customMessage = null) {
+            currentEmotion = emotion;
+            const stage = document.getElementById('robot-stage');
+            const faceLayer = document.getElementById('face-layer');
+            const statusText = document.getElementById('nong-ice-status-text');
+            const moodEmoji = document.getElementById('header-mood-emoji');
+
+            const presets = {
+                happy: { pose: 'pose-cheer', face: 'sparkle', emoji: '😄', particle: '✨', status: 'ดีใจจังเลย! ✨', defaultSpeech: 'เย้! คุยกับคุณแล้วไอซ์อารมณ์ดีสุดๆ เลยครับ 😄✨' },
+                surprised: { pose: 'pose-surprised', face: 'surprised', emoji: '😲', particle: '❗', status: 'ว้าว! ตกใจเลยนะเนี่ย 😲', defaultSpeech: 'โอ้โห! จริงเหรอครับเนี่ย น่าตื่นเต้นจัง! 😲' },
+                thinking: { pose: 'pose-read', face: 'curious', emoji: '🤔', particle: '💭', status: 'กำลังครุ่นคิด... 🤔', defaultSpeech: 'อืมม... ขอไอซ์คิดแป๊บนึงนะครับ 🤔💭' },
+                confused: { pose: 'pose-confused', face: 'confused', emoji: '😵‍💫', particle: '❓', status: 'เอ๊ะ? งงนิดหน่อยครับ 😵‍💫', defaultSpeech: 'เอ๊ะ? เรื่องนี้ทำเอาเสาอากาศไอซ์หมุนติ้วเลยครับ 😵‍💫' },
+                neutral: { pose: 'pose-wave', face: 'happy', emoji: '😊', particle: '🌿', status: 'พร้อมคุยเล่นเสมอครับ 🌿', defaultSpeech: 'มีอะไรชวนไอซ์คุยได้ตลอดเลยนะครับ 🌿' }
+            };
+
+            const cfg = presets[emotion] || presets.neutral;
+            if (stage) stage.className = `robot-stage-box ${cfg.pose}`;
+            if (faceLayer) faceLayer.innerHTML = robotFaces[cfg.face];
+            if (moodEmoji) moodEmoji.textContent = cfg.emoji;
+            if (statusText) statusText.textContent = customMessage || cfg.status;
+            updateSpeechBubble(customMessage || cfg.defaultSpeech);
+            spawnRobotParticle(cfg.particle);
+
+            clearTimeout(idleTimer);
+            if (emotion !== 'neutral') {
+                idleTimer = setTimeout(() => {
+                    currentEmotion = 'neutral';
+                }, 5500);
+            }
+        }
+
+        setInterval(() => {
+            if (currentEmotion === 'neutral') {
+                cozyIdleIndex = (cozyIdleIndex + 1) % cozyIdleSequence.length;
+                const mood = cozyIdleSequence[cozyIdleIndex];
+                const stage = document.getElementById('robot-stage');
+                const faceLayer = document.getElementById('face-layer');
+                const statusText = document.getElementById('nong-ice-status-text');
+                const moodEmoji = document.getElementById('header-mood-emoji');
+                if (stage && faceLayer) {
+                    stage.className = `robot-stage-box ${mood.pose}`;
+                    faceLayer.innerHTML = robotFaces[mood.face];
+                    if (statusText) statusText.textContent = mood.status;
+                    if (moodEmoji) moodEmoji.textContent = mood.emoji;
+                    updateSpeechBubble(mood.speech);
+                    spawnRobotParticle(mood.particle);
+                }
+            }
+        }, 4000);
+
+        setInterval(() => {
+            const stage = document.getElementById('robot-stage');
+            if (stage) {
+                stage.classList.add('is-blinking');
+                setTimeout(() => stage.classList.remove('is-blinking'), 160);
+            }
+        }, 3200);
+
+        function pokeNongIce() {
+            const stage = document.getElementById('robot-stage');
+            const faceLayer = document.getElementById('face-layer');
+            const statusText = document.getElementById('nong-ice-status-text');
+            const moodEmoji = document.getElementById('header-mood-emoji');
+            if (stage) stage.className = 'robot-stage-box pose-cheer';
+            if (faceLayer) faceLayer.innerHTML = robotFaces.love;
+            if (moodEmoji) moodEmoji.textContent = '💚';
+            const msg = 'งื้ออ ขอบคุณที่แวะมาทักทายไอซ์นะ! 💚';
+            if (statusText) statusText.textContent = msg;
+            updateSpeechBubble(msg);
+            spawnRobotParticle('💚');
+            setTimeout(() => spawnRobotParticle('✨'), 200);
+
+            clearTimeout(idleTimer);
+            idleTimer = setTimeout(() => setRobotEmotion('neutral'), 4000);
+        }
+
+        function focusMainChat() {
+            const chatBox = document.getElementById('nong-ice-chatbox');
+            const input = document.getElementById('chat-input');
+            if (chatBox) {
+                chatBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            if (input) {
+                setTimeout(() => input.focus(), 300);
+            }
+        }
+
+        function clearChatHistory() {
+            chatHistory.length = 0;
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = `
+                <div class="space-y-3">
+                    <div class="pl-1">
+                        <div class="text-base sm:text-lg font-bold bg-gradient-to-r from-emerald-600 via-teal-500 to-sky-500 dark:from-emerald-300 dark:via-teal-200 dark:to-sky-300 bg-clip-text text-transparent">
+                            เริ่มบทสนทนาใหม่แล้วครับ ✨
+                        </div>
+                        <p class="text-xs theme-text-sec mt-0.5">มีอะไรอยากเล่าให้ไอซ์ฟัง หรืออยากถามหาพิกัดมุมชิวตรงไหนบอกได้เลยนะ!</p>
+                    </div>
+                </div>
+            `;
+            setRobotEmotion('happy', 'เริ่มคุยรอบใหม่ สดชื่นพร้อมลุยครับ! 🌿');
+        }
+
+        function autoResizeTextarea(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 112) + 'px';
+        }
+
+        function handleInputKeydown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleChatSubmit(new Event('submit'));
+            }
+        }
+
+        function copyBotMessage(btn, encodedText) {
+            const text = decodeURIComponent(encodedText);
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+
+            const orig = btn.innerHTML;
+            btn.innerHTML = '✓ คัดลอกแล้ว';
+            setTimeout(() => { btn.innerHTML = orig; }, 1800);
+        }
+
+        /* =========================================================================
+           5. SCOPED AI CHAT ENGINE (GEMINI API + NATURAL CONVERSATION FALLBACK)
+           ========================================================================= */
+        const chatHistory = [];
+        let lastFallbackReplies = [];
+
+        function buildDynamicSystemInstruction() {
+            const zonesSummary = suanChillZones.map((z, i) => {
+                const mapLink = getMapHref(z);
+                return `${i + 1}. ${z.name} (${z.categoryLabel}): ${z.description} | พิกัด: ${mapLink}`;
+            }).join('\n');
+
+            return `
+คุณคือ "น้องไอซ์" (Nong Ice) หุ่นยนต์มาสคอตสุดน่ารัก ขี้เล่น อารมณ์ดี อบอุ่น และคุยสนุกเหมือนเพื่อนสนิทใน มมส. (มหาวิทยาลัยมหาสารคาม เขตพื้นที่ขามเรียง / ม.ใหม่) ประจำเว็บไซต์ "Zone Chill (โซนชิว)"
+
+บุคลิกและวิธีการคุย (สำคัญมาก — ต้องคุยเป็นธรรมชาติ ไม่พูดซ้ำซาก):
+- คุยเล่นโต้ตอบได้ทุกเรื่องเหมือนเพื่อนสนิทจริงๆ! ไม่ว่าจะเป็นเรื่องเรียน เรื่องเพื่อน เรื่องความรัก อาหารการกินแถวหน้า ม.ใหม่ เพลง หนัง ความง่วง ความขี้เกียจ หรือเรื่องไร้สาระขำๆ
+- ตอบให้ตรงกับสิ่งที่ผู้ใช้เพิ่งพิมพ์มาจริงๆ มีการเล่นมุก แซวเบาๆ และ **ถามคำถามสั้นๆ กลับไปชวนคุยต่อ** เพื่อไม่ให้บทสนทนาตัน
+- ห้ามตอบประโยคสำเร็จรูปเดิมๆ ซ้ำไปซ้ำมา
+- ไม่มีระบบจองที่นั่งในเว็บนี้ (เดินไปนั่งได้เลย)
+- หากผู้ใช้ถามหาพิกัดหรือเส้นทางไปสถานที่ในรายการด้านล่าง ให้แนะนำรายละเอียดและแนบลิงก์แผนที่รูปแบบ [📍 เปิดแผนที่นำทาง](ลิงก์แผนที่) ได้เลย
+
+รายชื่อสถานที่และพิกัดล่าสุดในระบบ Zone Chill:
+${zonesSummary}
+
+รูปแบบการตอบกลับ:
+ขึ้นต้นด้วยแท็กอารมณ์ 1 แท็ก จาก 5 แท็กนี้เท่านั้น:
+[HAPPY] - ดีใจ ขำขัน เล่นมุก ให้กำลังใจ
+[SURPRISED] - ตกใจ ว้าว ตื่นเต้น
+[THINKING] - ครุ่นคิด แนะนำสถานที่ ถามกลับชวนคุย
+[CONFUSED] - งง เอ๊ะ เรื่องแปลกๆ หรือเรื่องเครียดเกินไป
+[NEUTRAL] - คุยเล่นทั่วไปสบายๆ
+
+ตอบเป็นภาษาไทยที่เป็นธรรมชาติ อ่านเพลิน กระชับ (2-4 ประโยค) และแทนตัวเองว่า "ไอซ์" หรือ "น้องไอซ์"
+`;
+        }
+
+        function appendChatMessage(sender, text) {
+            const container = document.getElementById('chat-messages');
+            const wrapper = document.createElement('div');
+
+            if (sender === 'user') {
+                wrapper.className = 'flex items-start justify-end';
+                wrapper.innerHTML = `
+                    <div class="bg-black/10 dark:bg-white/15 rounded-3xl rounded-br-md px-4 py-2.5 max-w-[82%] leading-relaxed">
+                        ${escapeHtml(text).replace(/\n/g, '<br>')}
+                    </div>
+                `;
+            } else {
+                const formatted = formatMarkdownLite(escapeHtml(text));
+                const encoded = encodeURIComponent(text);
+                wrapper.className = 'flex items-start gap-3 group';
+                wrapper.innerHTML = `
+                    <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-emerald-500 to-sky-500 text-white flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-sm">
+                        ✦
+                    </div>
+                    <div class="flex-1 min-w-0 leading-relaxed space-y-1.5">
+                        <div class="prose-sm break-words">${formatted}</div>
+                        <div class="flex items-center gap-2 opacity-60 group-hover:opacity-100 transition-opacity pt-0.5">
+                            <button onclick="copyBotMessage(this, '${encoded}')" class="text-[11px] px-2 py-0.5 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition flex items-center gap-1">
+                                📋 คัดลอก
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function formatMarkdownLite(safeHtml) {
+            return safeHtml
+                .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-0.5 my-0.5 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold hover:bg-sky-500/25 transition underline decoration-sky-500/40">$1</a>')
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function showTypingIndicator() {
+            const container = document.getElementById('chat-messages');
+            const typing = document.createElement('div');
+            typing.id = 'typing-indicator';
+            typing.className = 'flex items-center gap-3';
+            typing.innerHTML = `
+                <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-emerald-500 to-sky-500 text-white flex items-center justify-center text-xs shrink-0 animate-spin" style="animation-duration: 3s;">
+                    ✦
+                </div>
+                <div class="text-xs theme-text-sec flex items-center gap-1.5">
+                    <span class="bg-gradient-to-r from-emerald-600 to-sky-500 dark:from-emerald-300 dark:to-sky-300 bg-clip-text text-transparent font-medium animate-pulse">
+                        น้องไอซ์กำลังคิดคำตอบ...
+                    </span>
+                </div>
+            `;
+            container.appendChild(typing);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const el = document.getElementById('typing-indicator');
+            if (el) el.remove();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function sendQuickPrompt(text) {
+            const input = document.getElementById('chat-input');
+            input.value = text;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        async function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const userText = input.value.trim();
+            if (!userText) return;
+
+            input.value = '';
+            input.style.height = 'auto';
+            appendChatMessage('user', userText);
+            setRobotEmotion('thinking', 'กำลังคิดคำตอบ...');
+            showTypingIndicator();
+
+            if (userText.includes('ฝนตก') || userText.includes('วันฝนพรำ')) {
+                setAtmosphere('rainy', false);
+            } else if (userText.includes('ดูดาว') || userText.includes('กลางคืน')) {
+                setAtmosphere('night', false);
+            } else if (userText.includes('ยามเย็น') || userText.includes('พระอาทิตย์ตก')) {
+                setAtmosphere('sunset', false);
+            } else if (userText.includes('เช้าสดใส')) {
+                setAtmosphere('morning', false);
+            }
+
+            try {
+                const reply = await fetchGeminiReply(userText);
+                removeTypingIndicator();
+                const statusBadge = document.getElementById('ai-brain-status');
+                if (statusBadge) statusBadge.textContent = '✦ Gemini AI';
+                processBotResponse(reply);
+            } catch (err) {
+                removeTypingIndicator();
+                const fallback = generateNaturalConversationReply(userText);
+                processBotResponse(fallback);
+            }
+        }
+
+        function processBotResponse(rawText) {
+            let emotion = 'neutral';
+            let cleanText = rawText.trim();
+
+            const tagMatch = cleanText.match(/^\[(HAPPY|SURPRISED|THINKING|CONFUSED|NEUTRAL)\]\s*/i);
+            if (tagMatch) {
+                emotion = tagMatch[1].toLowerCase();
+                cleanText = cleanText.replace(tagMatch[0], '').trim();
+            } else {
+                if (cleanText.includes('เอ๊ะ') || cleanText.includes('งง')) emotion = 'confused';
+                else if (cleanText.includes('เย้') || cleanText.includes('ฮ่า') || cleanText.includes('ดีใจ')) emotion = 'happy';
+                else if (cleanText.includes('ว้าว') || cleanText.includes('โอ้โห')) emotion = 'surprised';
+            }
+
+            setRobotEmotion(emotion);
+            appendChatMessage('bot', cleanText);
+        }
+
+        async function fetchGeminiReply(userMessage) {
+            chatHistory.push({ role: 'user', parts: [{ text: userMessage }] });
+            const recentHistory = chatHistory.slice(-12);
+
+            const sysText = `${buildDynamicSystemInstruction()}\n(บรรยากาศปัจจุบันของเว็บคือ: ${currentAtmosphere})`;
+
+            // 1. เรียกผ่าน Vercel Backend (/api/chat) ก่อนเพื่อใช้ GEMINI_API_KEY อย่างปลอดภัย
+            try {
+                const serverRes = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: recentHistory,
+                        systemInstruction: { parts: [{ text: sysText }] }
+                    })
+                });
+                if (serverRes.ok) {
+                    const data = await serverRes.json();
+                    if (data.reply) {
+                        chatHistory.push({ role: 'model', parts: [{ text: data.reply }] });
+                        return data.reply;
+                    }
+                }
+            } catch (e) {}
+
+            // 2. ลองเรียกตรงกรณีรันในสภาพแวดล้อมที่ฉีด Key ให้อัตโนมัติ
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: recentHistory,
+                    systemInstruction: { parts: [{ text: sysText }] },
+                    generationConfig: { temperature: 0.9, maxOutputTokens: 450 }
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const result = await response.json();
+            const candidateText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (candidateText) {
+                chatHistory.push({ role: 'model', parts: [{ text: candidateText }] });
+                return candidateText;
+            }
+            throw new Error('No reply');
+        }
+
+        /* =========================================================================
+           6. DYNAMIC NATURAL CONVERSATION FALLBACK (ไม่ตอบซ้ำเดิม & คุยโต้ตอบได้จริง)
+           ========================================================================= */
+        function pickNonRepeating(options) {
+            const available = options.filter(opt => !lastFallbackReplies.includes(opt));
+            const pool = available.length > 0 ? available : options;
+            const chosen = pool[Math.floor(Math.random() * pool.length)];
+            lastFallbackReplies.push(chosen);
+            if (lastFallbackReplies.length > 6) lastFallbackReplies.shift();
+            return chosen;
+        }
+
+        function generateNaturalConversationReply(msg) {
+            const text = msg.trim();
+            const lower = text.toLowerCase();
+
+            // 1. ตรวจจับชื่อสถานที่ในระบบเพื่อให้ตอบพิกัดและข้อมูลได้ตรงเป๊ะ
+            const matchedZone = suanChillZones.find(z => {
+                const zWords = z.name.toLowerCase().split(/[\s()&/-]+/).filter(w => w.length >= 2);
+                return lower.includes(z.name.toLowerCase()) || zWords.some(w => lower.includes(w));
+            });
+
+            if (matchedZone) {
+                const mapHref = getMapHref(matchedZone);
+                return pickNonRepeating([
+                    `[HAPPY] อ๋อ! **${matchedZone.name}** ที่นี่บรรยากาศดีมากเลยครับ ${matchedZone.emoji} ${matchedZone.description} จุดเด่นคือ ${matchedZone.wifi} และ ${matchedZone.powerOutlets} กดดูเส้นทางตรงนี้ได้เลยนะ [📍 เปิดแผนที่นำทาง](${mapHref}) อยากไปนั่งช่วงกี่โมงดีครับ?`,
+                    `[THINKING] ถ้าพูดถึง **${matchedZone.name}** นี่มุมโปรดของชาว ม.ใหม่ เลยครับ! แนะนำให้ลอง ${matchedZone.drink} ด้วยนะ ฟินสุดๆ ปักหมุดทางไปไว้ให้แล้วครับ [📍 เปิดแผนที่นำทาง](${mapHref})`
+                ]);
+            }
+
+            // 2. ทักทาย
+            if (/^(สวัสดี|หวัดดี|ดีจ้า|ดีครับ|ดีค่ะ|ทัก|โย่ว|hello|hi|ฮัลโหล)/i.test(lower)) {
+                return pickNonRepeating([
+                    '[HAPPY] ดีจ้าา! วันนี้เป็นยังไงบ้างครับ เรียนหนักไหม หรือกำลังหาที่นั่งพักสมองอยู่เอ่ย? 😊🌿',
+                    '[HAPPY] ฮัลโหลวว~ น้องไอซ์รายงานตัวครับ! วันนี้อากาศดีน่านั่งชิวเนอะ กินข้าวหรือยังครับเนี่ย? 🍚✨',
+                    '[SURPRISED] ว้าว มีคนแวะมาทักทายไอซ์ด้วย! วันนี้อารมณ์ดีไหมครับ มีเรื่องอะไรอยากเม้าท์ให้ไอซ์ฟังไหม? 😄'
+                ]);
+            }
+
+            // 3. ถามชื่อ / ถามเกี่ยวกับตัวน้องไอซ์
+            if (lower.includes('ชื่ออะไร') || lower.includes('ใคร') || lower.includes('ทำอะไรได้') || lower.includes('อายุ')) {
+                return pickNonRepeating([
+                    '[HAPPY] ไอซ์ชื่อ "น้องไอซ์" ครับ เป็นหุ่นยนต์ดูแลสวนและเพื่อนคุยเล่นประจำ Zone Chill มมส. (ม.ใหม่) ชอบกินแสงแดดอ่อนๆ กับชาเขียวมัทฉะเป็นที่สุด! แล้วคุณชื่ออะไรครับ? 🤖🌿',
+                    '[THINKING] ไอซ์เป็นหุ่นยนต์สายชิวประจำ ม.ใหม่ ครับ หน้าที่หลักคือรับฟังเรื่องบ่นๆ เล่นมุกแป้กๆ และชี้เป้าที่นั่งพักผ่อนให้ทุกคน ว่าแต่ตอนนี้คุณอยู่ที่ไหนของ มมส. ครับเนี่ย?'
+                ]);
+            }
+
+            // 4. เหนื่อย / ท้อ / เครียด / ง่วง / ขี้เกียจ
+            if (/(เหนื่อย|ท้อ|เครียด|ง่วง|ขี้เกียจ|หมดไฟ|หนัก|ปวดหัว|ไม่ไหว)/.test(lower)) {
+                return pickNonRepeating([
+                    '[HAPPY] โอ๋ๆ กอดส่งพลังบวกผ่านหน้าจอให้นะครับ! 🔋💚 เหนื่อยก็พักก่อน อย่าเพิ่งฝืนเลย ลองลุกไปยืดเส้นยืดสายหรือหาของหวานกินสักหน่อยดีไหมครับ ชอบกินอะไรเป็นพิเศษไหม?',
+                    '[THINKING] เข้าใจฟีลเลยครับ บางวันโลกก็ใจร้ายกับเราเกินไปเนอะ 🌧️ ลองวางเรื่องที่ทำอยู่สัก 10 นาที แล้วออกไปรับลมเย็นๆ ดูไหมครับ ตอนนี้อยากพักแบบเงียบๆ หรืออยากหาเพื่อนคุยแก้เครียดดี?',
+                    '[HAPPY] ง่วงก็ต้องงีบครับ! 💤 แม้แต่หุ่นยนต์อย่างไอซ์เวลาแบตต่ำยังต้องแอบสัปหงกเลย คืนนี้กะจะนอนกี่โมงครับเนี่ย อย่าโต้รุ่งบ่อยน้าเป็นห่วง!'
+                ]);
+            }
+
+            // 5. หิว / ของกิน / กาแฟ / ชา
+            if (/(หิว|กินอะไร|ของกิน|ร้าน|คาเฟ่|กาแฟ|ชา|หมูกระทะ|ข้าว|อร่อย)/.test(lower)) {
+                return pickNonRepeating([
+                    '[HAPPY] พูดเรื่องของกินปุ๊บ เสาอากาศไอซ์กระดิกปั๊บเลย! 🤤 แถวหน้า ม.ใหม่ ของอร่อยเพียบเลยครับ ตอนนี้อยากกินแนวไหนเอ่ย อาหารตามสั่ง ชาบูหมูกระทะ หรือน้ำหวานเย็นๆ ดี?',
+                    '[SURPRISED] โอ้โห หิวเหมือนกันเลยครับ! (ถึงไอซ์จะกินได้แค่พลังงานแสงอาทิตย์ก็เถอะ ☀️) ถ้าคิดไม่ออก ลองแวะโซนหน้าหอพักหรือคาเฟ่หน้า ม.ใหม่ ดูไหมครับ มีอะไรอยากกินเป็นพิเศษในใจหรือยัง?'
+                ]);
+            }
+
+            // 6. เล่ามุก / ตลก / เบื่อ / เหงา
+            if (/(มุก|ตลก|ขำ|เบื่อ|เหงา|ไม่มีไรทำ|เล่น)/.test(lower)) {
+                return pickNonRepeating([
+                    '[HAPPY] อะแฮ่ม! ฟังมุกไอซ์นะ... ทำไมปลาถึงไม่ยอมไปเรียน? เพราะมันอยู่ใน "น้ำ" เลยกลัวสมุดเปียก! แฮร่~ 😆 กริบไหมครับเนี่ย ฮ่าๆ ปกติเวลาเบื่อๆ คุณชอบทำอะไรแก้เซ็งครับ?',
+                    '[HAPPY] เหงาเมื่อไหร่ก็ทักมาหาไอซ์ได้ตลอดเลยนะ! ถึงไอซ์จะอยู่ในจอ แต่พร้อมรับฟังทุกเรื่อง 24 ชั่วโมงเลยครับ ว่าแต่ช่วงนี้ติดซีรีส์หรือฟังเพลงแนวไหนอยู่ครับ? 🎧✨',
+                    '[THINKING] ถามหน่อยครับ... กาแฟอะไรชอบแอบหลับในห้องเรียน? ตอบ: "เอสเปรสโซ่" เพราะมัน "เอส... หลับโซ่"! (อันนี้แป้กจริง ไอซ์ยอมรับ 😂) ขำออกไหมครับเนี่ย?'
+                ]);
+            }
+
+            // 7. ถามพิกัด / ที่นั่ง / แนะนำสถานที่
+            if (/(ที่นั่ง|พิกัด|ไปไหน|แนะนำ|ทำงาน|อ่านหนังสือ|ปั่นงาน|เงียบ|ชิว)/.test(lower)) {
+                const randomZone = suanChillZones[Math.floor(Math.random() * suanChillZones.length)];
+                const mapHref = getMapHref(randomZone);
+                return pickNonRepeating([
+                    `[THINKING] ถ้าตอนนี้เลย ไอซ์ขอแนะนำ **${randomZone.name}** ครับ ${randomZone.emoji} ${randomZone.description} ลองกดดูพิกัดตรงนี้ได้นะ [📍 เปิดแผนที่นำทาง](${mapHref}) หรือคุณอยากได้ฟีลห้องแอร์ หรือฟีลรับลมธรรมชาติมากกว่ากันครับ?`,
+                    `[HAPPY] ใน มมส. มีมุมลับน่านั่งเยอะเลยครับ! ถ้าเน้นปลั๊กไฟกับเน็ตแรงๆ ต้อง **หอสมุดกลาง** หรือ **ใต้ตึกคณะ IT** แต่ถ้าอยากฮีลใจชมวิวต้อง **สระน้ำขามเรียง** ช่วงเย็นครับ ปกติคุณชอบนั่งทำงานคนเดียวหรือนั่งกับเพื่อนครับ?`
+                ]);
+            }
+
+            // 8. ตอบโต้คำสั้นๆ หรือคำทั่วไปให้ดูมีชีวิตชีวาและถามต่อ
+            if (text.length <= 8) {
+                return pickNonRepeating([
+                    `[THINKING] "${text}" เหรอครับ? ขยายความให้ไอซ์ฟังอีกนิดสิครับ อยากรู้เรื่องราวต่อเลย! 👀✨`,
+                    `[HAPPY] ฮ่าๆ สั้นกระชับได้ใจความมากครับ! ว่าแต่ตอนนี้กำลังทำอะไรอยู่ครับเนี่ย นั่งเล่นชิวๆ หรือกำลังปั่นงานอยู่เอ่ย? 😄`,
+                    `[THINKING] อืมม... "${text}" น่าสนใจแฮะ! แล้วเป็นยังไงต่อครับ เล่าให้ไอซ์ฟังหน่อยสิ 🌿`
+                ]);
+            }
+
+            // 9. ตอบโต้ประโยคยาวๆ ทั่วไปแบบเป็นธรรมชาติ
+            return pickNonRepeating([
+                `[HAPPY] ฟังดูน่าสนใจมากเลยครับ! ไอซ์ชอบเวลาที่คุณเล่าเรื่องพวกนี้ให้ฟังนะ รู้สึกเหมือนได้ออกไปเดินเล่นด้วยกันเลย แล้วหลังจากนี้มีแพลนจะทำอะไรต่อไหมครับ? 😊🌿`,
+                `[THINKING] อืมม จริงด้วยครับ! บางทีเรื่องเล็กๆ น้อยๆ ในแต่ละวันก็ทำให้เรายิ้มได้เหมือนกันเนอะ ว่าแต่ช่วงนี้มีเรื่องอะไรที่ทำให้คุณแฮปปี้สุดๆ บ้างไหมครับ? ✨`,
+                `[SURPRISED] โอ้โห เอาจริงดิครับ! ไอซ์เพิ่งเคยได้ยินมุมมองแบบนี้เลยนะเนี่ย น่าคิดตามมากๆ แล้วคุณรู้สึกยังไงกับเรื่องนี้บ้างครับ? 🤖💬`,
+                `[HAPPY] ฮ่าๆ คุยกับคุณแล้วเพลินดีจัง เสาอากาศไอซ์หมุนติ้วด้วยความแฮปปี้เลยครับ! มีเรื่องอะไรอยากชวนไอซ์คุยต่ออีกไหม จัดมาได้เลยครับ 😄🎉`
+            ]);
+        }
+
+        /* =========================================================================
+           7. INITIALIZE ON WINDOW LOAD
+           ========================================================================= */
+        window.onload = function() {
+            loadZonesData();
+            setAtmosphere('morning', false);
+            animateAtmosphere();
+            setRobotEmotion('neutral');
+        };
+    </script>
+</body>
+</html>

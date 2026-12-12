@@ -1,0 +1,48 @@
+// Serverless Function สำหรับคุยกับ Gemini AI อย่างปลอดภัยผ่าน Environment Variable (GEMINI_API_KEY)
+export default async function handler(req, res) {
+    if (req.method !== 'POST') {
+        return res.status(405).json({ error: 'Method Not Allowed' });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+        return res.status(503).json({
+            error: 'NO_GEMINI_KEY',
+            message: 'ยังไม่ได้ตั้งค่า GEMINI_API_KEY ใน Environment Variables ของ Vercel'
+        });
+    }
+
+    try {
+        const { contents, systemInstruction } = req.body || {};
+        if (!Array.isArray(contents)) {
+            return res.status(400).json({ error: 'Invalid contents payload' });
+        }
+
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+        const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents,
+                systemInstruction,
+                generationConfig: {
+                    temperature: 0.9,
+                    topP: 0.95,
+                    maxOutputTokens: 450
+                }
+            })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+            return res.status(response.status).json({ error: data?.error?.message || 'Gemini API Error' });
+        }
+
+        const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        return res.status(200).json({ reply: replyText });
+    } catch (err) {
+        console.error('Chat API Error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+}
