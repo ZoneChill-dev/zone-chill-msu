@@ -3,7 +3,7 @@ export default async function handler(req, res) {
     // รองรับทั้งชื่อตัวแปรของ Vercel KV เดิม และ Upstash Redis ใหม่ในหน้า Storage
     const redisUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
     const redisToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-    const STORE_KEY = 'zone_chill_msu_places';
+    const STORE_KEY = 'zone_chill_msu_places_v2';
 
     if (!redisUrl || !redisToken) {
         return res.status(503).json({
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
                 headers: { Authorization: `Bearer ${redisToken}` }
             });
             const data = await response.json();
-            const zones = data.result ? JSON.parse(data.result) : null;
+            const zones = data.result ? JSON.parse(data.result) : [];
             return res.status(200).json({ zones });
         }
 
