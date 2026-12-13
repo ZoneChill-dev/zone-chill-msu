@@ -682,7 +682,7 @@
                     </div>
                 </div>
 
-                <!-- Sub-view 1: Admin Main Menu Hub (แสดงทันทีหลังล็อกอิน) -->
+                <!-- Sub-view 1: Admin Main Menu Hub -->
                 <div id="admin-subview-menu" class="py-2 space-y-4">
                     <div class="text-center">
                         <h4 class="font-bold text-base sm:text-lg">เลือกเมนูที่ต้องการจัดการ</h4>
@@ -848,22 +848,18 @@
         const atmosphereConfigs = {
             morning: {
                 badge: '☀️ บรรยากาศตอนนี้: เช้าสดใส (Morning Breeze) — ลมเย็น แสงแดดอ่อนๆ เหมาะกับเริ่มต้นวัน',
-                temp: '25°C ลมโชย',
                 robotReaction: 'รับแสงแดดอุ่นๆ ยามเช้าใน มมส. สดชื่นจังเลยครับ! ☀️🌿'
             },
             sunset: {
                 badge: '🌅 บรรยากาศตอนนี้: ยามเย็นแสนชิว (Golden Sunset) — แสงสีส้มอบอุ่นริมสระขามเรียง',
-                temp: '27°C แดดร่มลมตก',
                 robotReaction: 'พระอาทิตย์กำลังตกแถวสระน้ำขามเรียง สวยโรแมนติกมากเลยครับ! 🌅✨'
             },
             rainy: {
                 badge: '🌧️ บรรยากาศตอนนี้: วันฝนพรำ (Rainy Cozy) — ไอเย็นหลังฝนตก นั่งหลบฝนอ่านหนังสือชิวๆ',
-                temp: '23°C เย็นฉ่ำ',
                 robotReaction: 'ฝนตกพรำๆ แบบนี้ หลบเข้าหอสมุดหรือนั่งจิบโกโก้อุ่นๆ กันนะครับ 🌧️☕'
             },
             night: {
                 badge: '🌙 บรรยากาศตอนนี้: กลางคืนดูดาว (Starry Night) — เงียบสงบ ใต้แสงไฟและหิ่งห้อยยามค่ำคืน',
-                temp: '21°C เย็นสบาย',
                 robotReaction: 'บรรยากาศตอนกลางคืนเงียบสงบ ดูดาวเพลินเลยครับ 🌙✨'
             }
         };
@@ -885,9 +881,7 @@
 
             const cfg = atmosphereConfigs[mode];
             const badgeEl = document.getElementById('atmosphere-status-badge');
-            const tempEl = document.getElementById('park-temp');
             if (badgeEl) badgeEl.innerHTML = `<span>${cfg.badge}</span>`;
-            if (tempEl) tempEl.textContent = cfg.temp;
 
             initParticles();
 
@@ -1045,7 +1039,7 @@
 
             const prevVal = selectedId || select.value;
             if (customCategories.length === 0) {
-                select.innerHTML = `<option value="">-- กรุณาสร้างหมวดหมู่ด้านบนก่อน --</option>`;
+                select.innerHTML = `<option value="">-- กรุณาสร้างหมวดหมู่ก่อน --</option>`;
                 return;
             }
 
@@ -1161,7 +1155,6 @@
         }
 
         async function saveZonesData() {
-            // 1. บันทึกทั้งสถานที่และหมวดหมู่ลงเครื่องทันที
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(suanChillZones));
                 localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(customCategories));
@@ -1171,7 +1164,6 @@
 
             updateSyncStatusUI('⏳ กำลังอัปโหลดขึ้นคลาวด์...');
 
-            // 2. ส่งทั้ง zones และ categories ขึ้น Vercel Storage (/api/zones)
             try {
                 const res = await fetch('/api/zones', {
                     method: 'POST',
@@ -1502,8 +1494,8 @@
             const category = document.getElementById('zone-category-input').value;
 
             if (!category) {
-                setRobotEmotion('confused', 'อย่าลืมสร้างและเลือกหมวดหมู่ด้านบนก่อนบันทึกสถานที่นะครับ 🏷️');
-                document.getElementById('new-cat-name').focus();
+                setRobotEmotion('confused', 'อย่าลืมสร้างและเลือกหมวดหมู่ก่อนบันทึกสถานที่นะครับ 🏷️');
+                switchAdminSubView('categories');
                 return;
             }
 
@@ -2065,7 +2057,7 @@ ${zonesSummary}
             } catch (err) {
                 removeTypingIndicator();
                 const statusBadge = document.getElementById('ai-brain-status');
-                if (statusBadge) statusBadge.textContent = '⚠️ โหมดตอบอัตโนมัติ (ไม่ได้ต่อ Gemini)';
+                if (statusBadge) statusBadge.textContent = '⚠️ ' + (err.message || 'ไม่ได้ต่อ Gemini');
                 const fallback = generateNaturalConversationReply(userText);
                 processBotResponse(fallback);
             }
@@ -2095,53 +2087,27 @@ ${zonesSummary}
 
             const sysText = `${buildDynamicSystemInstruction()}\n(บรรยากาศปัจจุบันของเว็บคือ: ${currentAtmosphere})`;
 
-            // 1. เรียกผ่าน Vercel Backend (/api/chat) ก่อนเพื่อใช้ GEMINI_API_KEY อย่างปลอดภัย
-            try {
-                const serverRes = await fetch('/api/chat', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: recentHistory,
-                        systemInstruction: { parts: [{ text: sysText }] }
-                    })
-                });
-                if (serverRes.ok) {
-                    const data = await serverRes.json();
-                    if (data.reply) {
-                        chatHistory.push({ role: 'model', parts: [{ text: data.reply }] });
-                        return data.reply;
-                    }
-                }
-            } catch (e) {}
-
-            // 2. ลองเรียกตรงกรณีรันในสภาพแวดล้อมที่ฉีด Key ให้อัตโนมัติ
-            const apiKey = "";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-            const response = await fetch(apiUrl, {
+            // เรียกผ่าน Vercel Backend (/api/chat) ซึ่งใช้ ZoneChill_API_Key
+            const serverRes = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     contents: recentHistory,
-                    systemInstruction: { parts: [{ text: sysText }] },
-                    generationConfig: { temperature: 0.45, maxOutputTokens: 450 }
+                    systemInstruction: { parts: [{ text: sysText }] }
                 })
             });
 
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
+            const data = await serverRes.json().catch(() => ({}));
+            if (serverRes.ok && data.reply) {
+                chatHistory.push({ role: 'model', parts: [{ text: data.reply }] });
+                return data.reply;
             }
 
-            const result = await response.json();
-            const candidateText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (candidateText) {
-                chatHistory.push({ role: 'model', parts: [{ text: candidateText }] });
-                return candidateText;
-            }
-            throw new Error('No reply');
+            throw new Error(data.error || data.message || `HTTP ${serverRes.status}`);
         }
 
         /* =========================================================================
-           6. DYNAMIC NATURAL CONVERSATION FALLBACK (ไม่ตอบซ้ำเดิม & คุยโต้ตอบได้จริง)
+           6. DYNAMIC NATURAL CONVERSATION FALLBACK (โหมดสำรองเมื่อไม่ได้ต่อ API)
            ========================================================================= */
         function pickNonRepeating(options) {
             const available = options.filter(opt => !lastFallbackReplies.includes(opt));
@@ -2238,8 +2204,8 @@ ${zonesSummary}
                 return '[CONFUSED] ตอนนี้ในระบบยังไม่มีข้อมูลสถานที่เพิ่มเข้ามาครับ รอแอดมินอัปเดตพิกัดสถานที่สักครู่นะครับ 🌱';
             }
 
-            // 11. กรณีคำถามนอกเหนือจากฐานข้อมูลออฟไลน์ (แจ้งตรงๆ ไม่ตอบมั่ว)
-            return `[CONFUSED] ตอนนี้น้องไอซ์ทำงานในโหมดพื้นฐาน จึงตอบได้เฉพาะข้อมูลสถานที่และพิกัดในเว็บ Zone Chill ครับ (หากต้องการให้ตอบคำถามทั่วไปได้ทุกเรื่อง ให้แอดมินตรวจสอบการเชื่อมต่อ GEMINI_API_KEY บน Vercel แล้วกด Redeploy ครับ) ลองพิมพ์ถามชื่อสถานที่หรือขอพิกัดนั่งชิวได้เลยครับ!`;
+            // 11. กรณีคำถามนอกเหนือจากฐานข้อมูลออฟไลน์
+            return `[CONFUSED] ตอนนี้น้องไอซ์ทำงานในโหมดพื้นฐาน จึงตอบได้เฉพาะข้อมูลสถานที่และพิกัดในเว็บ Zone Chill ครับ ลองพิมพ์ถามชื่อสถานที่หรือขอพิกัดนั่งชิวได้เลยครับ!`;
         }
 
         /* =========================================================================
