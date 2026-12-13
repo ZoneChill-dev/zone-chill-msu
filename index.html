@@ -2057,7 +2057,7 @@ ${zonesSummary}
             } catch (err) {
                 removeTypingIndicator();
                 const statusBadge = document.getElementById('ai-brain-status');
-                if (statusBadge) statusBadge.textContent = '⚠️ ' + (err.message || 'ไม่ได้ต่อ Gemini');
+                if (statusBadge) statusBadge.textContent = '🌿 โหมดคุยเล่นพื้นฐาน';
                 const fallback = generateNaturalConversationReply(userText);
                 processBotResponse(fallback);
             }
