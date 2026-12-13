@@ -963,7 +963,7 @@
 
             // 2. ดึงข้อมูลล่าสุดจาก Vercel Storage (/api/zones) เพื่อให้ทุกคนเห็นข้อมูลตรงกัน
             try {
-                const res = await fetch('/api/zones');
+                const res = await fetch('/api/zones?t=' + Date.now(), { cache: 'no-store' });
                 if (res.ok) {
                     const data = await res.json();
                     if (Array.isArray(data.zones)) {
@@ -973,9 +973,40 @@
                         if (isAdminLoggedIn) renderAdminZonesList();
                     }
                     updateSyncStatusUI('☁️ เชื่อมต่อ Vercel Storage ออนไลน์');
+                } else {
+                    const errData = await res.json().catch(() => ({}));
+                    updateSyncStatusUI('⚠️ คลาวด์ขัดข้อง: ' + (errData.error || res.status));
                 }
             } catch (e) {
                 updateSyncStatusUI('💾 บันทึกถาวรในเครื่อง');
+            }
+        }
+
+        async function saveZonesData() {
+            // 1. บันทึกลงเครื่องทันที
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(suanChillZones));
+            } catch (e) {
+                console.warn('LocalStorage quota warning:', e);
+            }
+
+            updateSyncStatusUI('⏳ กำลังอัปโหลดขึ้นคลาวด์...');
+
+            // 2. ส่งขึ้น Vercel Storage (/api/zones) เพื่อให้ทุกคนเห็นข้อมูลใหม่พร้อมกัน
+            try {
+                const res = await fetch('/api/zones', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ zones: suanChillZones, pin: '1234' })
+                });
+                if (res.ok) {
+                    updateSyncStatusUI('☁️ บันทึกขึ้นคลาวด์สำเร็จ (ทุกเครื่องเห็นแล้ว!)');
+                } else {
+                    const errData = await res.json().catch(() => ({}));
+                    updateSyncStatusUI('❌ บันทึกขึ้นคลาวด์ไม่สำเร็จ: ' + (errData.error || res.status));
+                }
+            } catch (e) {
+                updateSyncStatusUI('❌ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้');
             }
         }
 
