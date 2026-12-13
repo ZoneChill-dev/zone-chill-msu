@@ -612,12 +612,9 @@
                     </div>
                     <p class="text-xs sm:text-sm theme-text-sec mt-0.5">เดินไปนั่งพักผ่อนหรือปั่นงานได้เลย ไม่ต้องจองล่วงหน้า</p>
                 </div>
-                <!-- Category Filter Buttons -->
-                <div class="flex items-center gap-2 flex-wrap">
+                <!-- Category Filter Buttons (สร้างอัตโนมัติตามหมวดหมู่ที่แอดมินเพิ่ม) -->
+                <div id="category-filter-bar" class="flex items-center gap-2 flex-wrap">
                     <button onclick="filterZones('all')" data-filter="all" class="filter-btn theme-accent-bg text-white shadow-sm font-semibold px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition">ทั้งหมด</button>
-                    <button onclick="filterZones('work')" data-filter="work" class="filter-btn theme-card px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition">💻 นั่งทำงาน/อ่านหนังสือ</button>
-                    <button onclick="filterZones('nature')" data-filter="nature" class="filter-btn theme-card px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition">🌳 รับลมธรรมชาติ</button>
-                    <button onclick="filterZones('cafe')" data-filter="cafe" class="filter-btn theme-card px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition">🍵 คาเฟ่/ของกิน</button>
                 </div>
             </div>
 
@@ -686,6 +683,22 @@
                     </div>
                 </div>
 
+                <!-- Category Manager Section (สร้างและลบหมวดหมู่เอง) -->
+                <div class="p-4 sm:p-5 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-base">🏷️ จัดการหมวดหมู่สถานที่ (สร้างใหม่ / ลบ)</h4>
+                        <span class="text-xs theme-text-sec">มีทั้งหมด <span id="admin-cat-count" class="font-bold">0</span> หมวดหมู่</span>
+                    </div>
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                        <input type="text" id="new-cat-emoji" value="🌿" maxlength="4" placeholder="ไอคอน" class="w-16 px-3 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm text-center outline-none focus:border-emerald-500">
+                        <input type="text" id="new-cat-name" placeholder="ชื่อหมวดหมู่ใหม่ เช่น อ่านหนังสือ, คาเฟ่, ริมสระ..." onkeydown="if(event.key==='Enter'){event.preventDefault();handleCreateCategory();}" class="flex-1 px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                        <button type="button" onclick="handleCreateCategory()" class="shrink-0 px-4 py-2 rounded-xl theme-accent-bg text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 transition">
+                            ➕ สร้างหมวดหมู่ใหม่
+                        </button>
+                    </div>
+                    <div id="admin-categories-list" class="flex flex-wrap gap-2 pt-1"></div>
+                </div>
+
                 <!-- Add / Edit Place Form -->
                 <form id="admin-zone-form" onsubmit="handleSaveZone(event)" class="p-4 sm:p-5 rounded-2xl bg-black/5 dark:bg-white/5 border border-current/10 space-y-4">
                     <div class="flex items-center justify-between">
@@ -702,10 +715,8 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold mb-1">หมวดหมู่ *</label>
-                            <select id="zone-category-input" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
-                                <option value="work">💻 นั่งทำงาน / อ่านหนังสือ</option>
-                                <option value="nature">🌳 รับลมธรรมชาติ</option>
-                                <option value="cafe">🍵 คาเฟ่ / ของกิน</option>
+                            <select id="zone-category-input" required class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                                <option value="">-- กรุณาสร้างหมวดหมู่ด้านบนก่อน --</option>
                             </select>
                         </div>
                     </div>
@@ -913,14 +924,22 @@
         }
 
         /* =========================================================================
-           2. MSU (ม.ใหม่ / ขามเรียง) CHILL ZONES DATA & VERCEL STORAGE SYNC
+           2. MSU (ม.ใหม่ / ขามเรียง) CHILL ZONES & DYNAMIC CATEGORIES STORAGE
            ========================================================================= */
-        const defaultSuanChillZones = [];
-
-        const STORAGE_KEY = 'zone_chill_msu_zones_v4_empty';
+        const STORAGE_KEY = 'zone_chill_msu_zones_v5_custom_cat';
+        const CAT_STORAGE_KEY = 'zone_chill_msu_categories_v5';
         let suanChillZones = [];
+        let customCategories = [];
         let currentFilter = 'all';
-        let hasInitializedStorage = false;
+
+        const gradientPalette = [
+            'from-emerald-500 to-teal-600',
+            'from-green-600 to-lime-600',
+            'from-sky-500 to-indigo-600',
+            'from-amber-500 to-orange-500',
+            'from-rose-500 to-pink-600',
+            'from-teal-500 to-cyan-600'
+        ];
 
         function updateSyncStatusUI(text) {
             const badge = document.getElementById('cloud-sync-badge');
@@ -929,22 +948,126 @@
             if (adminBadge) adminBadge.textContent = text;
         }
 
+        function refreshAllCategoryUI() {
+            renderCategoryFilterButtons();
+            renderCategorySelectOptions();
+            if (isAdminLoggedIn) renderAdminCategoriesList();
+        }
+
+        function renderCategoryFilterButtons() {
+            const bar = document.getElementById('category-filter-bar');
+            if (!bar) return;
+
+            if (currentFilter !== 'all' && !customCategories.some(c => c.id === currentFilter)) {
+                currentFilter = 'all';
+            }
+
+            let html = `<button onclick="filterZones('all')" data-filter="all" class="filter-btn ${currentFilter === 'all' ? 'theme-accent-bg text-white shadow-sm font-semibold' : 'theme-card'} px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition">ทั้งหมด</button>`;
+
+            customCategories.forEach(cat => {
+                const isActive = currentFilter === cat.id;
+                html += `<button onclick="filterZones('${cat.id}')" data-filter="${cat.id}" class="filter-btn ${isActive ? 'theme-accent-bg text-white shadow-sm font-semibold' : 'theme-card'} px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition">${escapeHtml(cat.emoji)} ${escapeHtml(cat.name)}</button>`;
+            });
+
+            bar.innerHTML = html;
+        }
+
+        function renderCategorySelectOptions(selectedId = '') {
+            const select = document.getElementById('zone-category-input');
+            if (!select) return;
+
+            const prevVal = selectedId || select.value;
+            if (customCategories.length === 0) {
+                select.innerHTML = `<option value="">-- กรุณาสร้างหมวดหมู่ด้านบนก่อน --</option>`;
+                return;
+            }
+
+            select.innerHTML = customCategories.map(cat =>
+                `<option value="${cat.id}">${escapeHtml(cat.emoji)} ${escapeHtml(cat.name)}</option>`
+            ).join('');
+
+            if (prevVal && customCategories.some(c => c.id === prevVal)) {
+                select.value = prevVal;
+            }
+        }
+
+        function renderAdminCategoriesList() {
+            const list = document.getElementById('admin-categories-list');
+            const countEl = document.getElementById('admin-cat-count');
+            if (countEl) countEl.textContent = customCategories.length;
+            if (!list) return;
+
+            if (customCategories.length === 0) {
+                list.innerHTML = `<span class="text-xs theme-text-sec">ยังไม่มีหมวดหมู่ กดสร้างหมวดหมู่ใหม่ด้านบนได้เลยครับ</span>`;
+                return;
+            }
+
+            list.innerHTML = customCategories.map(cat => `
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-xs font-medium shadow-sm">
+                    <span>${escapeHtml(cat.emoji)} ${escapeHtml(cat.name)}</span>
+                    <button type="button" onclick="deleteCategoryById('${cat.id}')" title="ลบหมวดหมู่นี้" class="w-4 h-4 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300 hover:bg-rose-500 hover:text-white flex items-center justify-center text-[10px] transition">✕</button>
+                </div>
+            `).join('');
+        }
+
+        async function handleCreateCategory() {
+            const emojiInput = document.getElementById('new-cat-emoji');
+            const nameInput = document.getElementById('new-cat-name');
+            const emoji = (emojiInput.value || '').trim() || '🌿';
+            const name = (nameInput.value || '').trim();
+
+            if (!name) {
+                nameInput.focus();
+                return;
+            }
+
+            const newCat = {
+                id: 'cat-' + Date.now(),
+                name,
+                emoji,
+                gradient: gradientPalette[customCategories.length % gradientPalette.length]
+            };
+
+            customCategories.push(newCat);
+            nameInput.value = '';
+            emojiInput.value = '🌿';
+
+            refreshAllCategoryUI();
+            renderCategorySelectOptions(newCat.id);
+            await saveZonesData();
+            setRobotEmotion('happy', `สร้างหมวดหมู่ใหม่ "${emoji} ${name}" และบันทึกเรียบร้อยแล้วครับ! 🏷️✨`);
+        }
+
+        async function deleteCategoryById(catId) {
+            const idx = customCategories.findIndex(c => c.id === catId);
+            if (idx === -1) return;
+            const removed = customCategories.splice(idx, 1)[0];
+
+            refreshAllCategoryUI();
+            renderZones(currentFilter);
+            await saveZonesData();
+            setRobotEmotion('surprised', `ลบหมวดหมู่ "${removed.name}" ออกจากรายการแล้วครับ`);
+        }
+
         async function loadZonesData() {
-            // 1. โหลดข้อมูลในเครื่องขึ้นมาก่อน (ถ้าเคยบันทึกไว้)
+            // 1. โหลดข้อมูลในเครื่องขึ้นมาก่อน
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved !== null) {
-                    const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed)) {
-                        suanChillZones = parsed;
-                        hasInitializedStorage = true;
-                    }
+                const savedZones = localStorage.getItem(STORAGE_KEY);
+                if (savedZones !== null) {
+                    const parsedZ = JSON.parse(savedZones);
+                    if (Array.isArray(parsedZ)) suanChillZones = parsedZ;
+                }
+                const savedCats = localStorage.getItem(CAT_STORAGE_KEY);
+                if (savedCats !== null) {
+                    const parsedC = JSON.parse(savedCats);
+                    if (Array.isArray(parsedC)) customCategories = parsedC;
                 }
             } catch (e) {}
 
+            refreshAllCategoryUI();
             renderZones(currentFilter);
 
-            // 2. ดึงข้อมูลล่าสุดจาก Vercel Storage (/api/zones) เพื่อให้ทุกคนเห็นข้อมูลตรงกัน
+            // 2. ดึงข้อมูลล่าสุดจาก Vercel Storage (/api/zones) เพื่อให้ทุกคนเห็นหมวดหมู่และสถานที่ตรงกัน
             try {
                 const res = await fetch('/api/zones?t=' + Date.now(), { cache: 'no-store' });
                 if (res.ok) {
@@ -952,9 +1075,14 @@
                     if (Array.isArray(data.zones)) {
                         suanChillZones = data.zones;
                         localStorage.setItem(STORAGE_KEY, JSON.stringify(suanChillZones));
-                        renderZones(currentFilter);
-                        if (isAdminLoggedIn) renderAdminZonesList();
                     }
+                    if (Array.isArray(data.categories)) {
+                        customCategories = data.categories;
+                        localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(customCategories));
+                    }
+                    refreshAllCategoryUI();
+                    renderZones(currentFilter);
+                    if (isAdminLoggedIn) renderAdminZonesList();
                     updateSyncStatusUI('☁️ เชื่อมต่อ Vercel Storage ออนไลน์');
                 } else {
                     const errData = await res.json().catch(() => ({}));
@@ -966,21 +1094,26 @@
         }
 
         async function saveZonesData() {
-            // 1. บันทึกลงเครื่องทันที
+            // 1. บันทึกทั้งสถานที่และหมวดหมู่ลงเครื่องทันที
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(suanChillZones));
+                localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(customCategories));
             } catch (e) {
                 console.warn('LocalStorage quota warning:', e);
             }
 
             updateSyncStatusUI('⏳ กำลังอัปโหลดขึ้นคลาวด์...');
 
-            // 2. ส่งขึ้น Vercel Storage (/api/zones) เพื่อให้ทุกคนเห็นข้อมูลใหม่พร้อมกัน
+            // 2. ส่งทั้ง zones และ categories ขึ้น Vercel Storage (/api/zones)
             try {
                 const res = await fetch('/api/zones', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ zones: suanChillZones, pin: '1234' })
+                    body: JSON.stringify({
+                        zones: suanChillZones,
+                        categories: customCategories,
+                        pin: '1234'
+                    })
                 });
                 if (res.ok) {
                     updateSyncStatusUI('☁️ บันทึกขึ้นคลาวด์สำเร็จ (ทุกเครื่องเห็นแล้ว!)');
@@ -990,29 +1123,6 @@
                 }
             } catch (e) {
                 updateSyncStatusUI('❌ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้');
-            }
-        }
-
-        async function saveZonesData() {
-            // 1. บันทึกลงเครื่องทันที
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(suanChillZones));
-            } catch (e) {
-                console.warn('LocalStorage quota warning:', e);
-            }
-
-            // 2. ส่งขึ้น Vercel Storage (/api/zones) เพื่อให้ทุกคนเห็นข้อมูลใหม่พร้อมกัน
-            try {
-                const res = await fetch('/api/zones', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ zones: suanChillZones, pin: '1234' })
-                });
-                if (res.ok) {
-                    updateSyncStatusUI('☁️ บันทึกขึ้น Vercel Storage สำเร็จ');
-                }
-            } catch (e) {
-                updateSyncStatusUI('💾 บันทึกลงเครื่องเรียบร้อย');
             }
         }
 
@@ -1092,15 +1202,8 @@
         }
 
         function filterZones(category) {
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                if (btn.dataset.filter === category) {
-                    btn.classList.add('theme-accent-bg', 'text-white', 'shadow-sm', 'font-semibold');
-                    btn.classList.remove('theme-card');
-                } else {
-                    btn.classList.remove('theme-accent-bg', 'text-white', 'shadow-sm', 'font-semibold');
-                    btn.classList.add('theme-card');
-                }
-            });
+            currentFilter = category;
+            renderCategoryFilterButtons();
             renderZones(category);
         }
 
@@ -1196,6 +1299,7 @@
             if (isAdminLoggedIn) {
                 loginView.classList.add('hidden');
                 dashView.classList.remove('hidden');
+                refreshAllCategoryUI();
                 renderAdminZonesList();
             } else {
                 loginView.classList.remove('hidden');
@@ -1290,6 +1394,7 @@
             document.getElementById('admin-form-title').textContent = '➕ เพิ่มสถานที่ใหม่';
             document.getElementById('admin-submit-btn').textContent = '💾 บันทึกสถานที่';
             document.getElementById('cancel-edit-btn').classList.add('hidden');
+            renderCategorySelectOptions();
             clearAdminImage();
         }
 
@@ -1298,6 +1403,13 @@
             const editId = document.getElementById('zone-edit-id').value;
             const name = document.getElementById('zone-name-input').value.trim();
             const category = document.getElementById('zone-category-input').value;
+
+            if (!category) {
+                setRobotEmotion('confused', 'อย่าลืมสร้างและเลือกหมวดหมู่ด้านบนก่อนบันทึกสถานที่นะครับ 🏷️');
+                document.getElementById('new-cat-name').focus();
+                return;
+            }
+
             const emoji = document.getElementById('zone-emoji-input').value.trim() || '🌿';
             const wifi = document.getElementById('zone-wifi-input').value.trim() || 'สัญญาณ 4G/5G';
             const powerOutlets = document.getElementById('zone-power-input').value.trim() || 'ไม่มีปลั๊กไฟ';
@@ -1306,12 +1418,9 @@
             const description = document.getElementById('zone-desc-input').value.trim();
             const urlInput = document.getElementById('zone-image-url').value.trim();
 
-            const categoryMeta = {
-                work: { label: 'นั่งทำงาน / อ่านหนังสือ', gradient: 'from-emerald-500 to-teal-600' },
-                nature: { label: 'รับลมธรรมชาติ', gradient: 'from-green-600 to-lime-600' },
-                cafe: { label: 'คาเฟ่ / ของกิน', gradient: 'from-rose-500 to-amber-600' }
-            };
-            const meta = categoryMeta[category] || categoryMeta.nature;
+            const selectedCat = customCategories.find(c => c.id === category);
+            const categoryLabel = selectedCat ? selectedCat.name : 'ทั่วไป';
+            const colorGradient = selectedCat ? selectedCat.gradient : 'from-emerald-500 to-teal-600';
 
             let finalImage = currentUploadedImageBase64 || urlInput;
 
@@ -1325,9 +1434,9 @@
                         ...suanChillZones[idx],
                         name,
                         category,
-                        categoryLabel: meta.label,
+                        categoryLabel,
                         emoji,
-                        colorGradient: meta.gradient,
+                        colorGradient,
                         image: finalImage,
                         mapUrl,
                         description,
@@ -1342,9 +1451,9 @@
                     id: 'zone-' + Date.now(),
                     name,
                     category,
-                    categoryLabel: meta.label,
+                    categoryLabel,
                     emoji,
-                    colorGradient: meta.gradient,
+                    colorGradient,
                     image: finalImage,
                     mapUrl,
                     description,
@@ -1366,6 +1475,7 @@
             const zone = suanChillZones.find(z => z.id === zoneId);
             if (!zone) return;
 
+            renderCategorySelectOptions(zone.category);
             document.getElementById('zone-edit-id').value = zone.id;
             document.getElementById('zone-name-input').value = zone.name;
             document.getElementById('zone-category-input').value = zone.category;
@@ -1412,25 +1522,27 @@
 
         async function resetDefaultZones() {
             suanChillZones = [];
+            customCategories = [];
             await saveZonesData();
-            renderZones(currentFilter);
+            refreshAllCategoryUI();
+            renderZones('all');
             renderAdminZonesList();
             resetAdminForm();
-            setRobotEmotion('happy', 'ล้างข้อมูลสถานที่ทั้งหมดเรียบร้อยครับ พร้อมเพิ่มสถานที่ใหม่ได้เลย! 🌿');
+            setRobotEmotion('happy', 'ล้างข้อมูลสถานที่และหมวดหมู่ทั้งหมดเรียบร้อยครับ! 🌿');
         }
 
         function exportZonesJson() {
-            const dataStr = JSON.stringify(suanChillZones, null, 2);
+            const dataStr = JSON.stringify({ zones: suanChillZones, categories: customCategories }, null, 2);
             const blob = new Blob([dataStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'zone-chill-places.json';
+            a.download = 'zone-chill-backup.json';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            setRobotEmotion('happy', 'ส่งออกไฟล์ข้อมูลสถานที่เรียบร้อยครับ! 📤✨');
+            setRobotEmotion('happy', 'ส่งออกไฟล์ข้อมูลสถานที่และหมวดหมู่เรียบร้อยครับ! 📤✨');
         }
 
         function importZonesJson(event) {
@@ -1440,13 +1552,19 @@
             reader.onload = async function(e) {
                 try {
                     const imported = JSON.parse(e.target.result);
-                    if (Array.isArray(imported) && imported.length > 0) {
+                    if (Array.isArray(imported)) {
                         suanChillZones = imported;
-                        await saveZonesData();
-                        renderZones(currentFilter);
-                        renderAdminZonesList();
-                        setRobotEmotion('happy', `นำเข้าสถานที่ทั้งหมด ${imported.length} แห่งเรียบร้อยแล้วครับ! 📥🎉`);
+                    } else if (imported && Array.isArray(imported.zones)) {
+                        suanChillZones = imported.zones;
+                        if (Array.isArray(imported.categories)) {
+                            customCategories = imported.categories;
+                        }
                     }
+                    await saveZonesData();
+                    refreshAllCategoryUI();
+                    renderZones(currentFilter);
+                    renderAdminZonesList();
+                    setRobotEmotion('happy', `นำเข้าข้อมูลทั้งหมดเรียบร้อยแล้วครับ! 📥🎉`);
                 } catch (err) {
                     setRobotEmotion('confused', 'เอ๊ะ? ไฟล์ที่เลือกไม่ใช่ไฟล์ข้อมูลของ Zone Chill ครับ 😵‍💫');
                 }
