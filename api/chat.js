@@ -4,7 +4,7 @@ export default async function handler(req, res) {
         return res.status(405).json({ error: 'Method Not Allowed' });
     }
 
-    const apiKey = process.env.ZoneChill_API_Key;
+    const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
         return res.status(503).json({
             error: 'NO_GEMINI_KEY',
@@ -27,8 +27,8 @@ export default async function handler(req, res) {
                 contents,
                 systemInstruction,
                 generationConfig: {
-                    temperature: 0.9,
-                    topP: 0.95,
+                    temperature: 0.45,
+                    topP: 0.9,
                     maxOutputTokens: 450
                 }
             })
