@@ -1,20 +1,24 @@
-// Serverless Function สำหรับคุยกับ Gemini AI อย่างปลอดภัยผ่าน Environment Variable
+// Serverless Function สำหรับคุยกับ Gemini AI อย่างปลอดภัยผ่าน Environment Variable (ZoneChill_API_Key)
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method Not Allowed' });
     }
 
-    // รองรับทั้งชื่อ GEMINI_API_KEY และ ZoneChill_API_Key
-    const apiKey = process.env.GEMINI_API_KEY || process.env.ZoneChill_API_Key;
+    // ใช้ ZoneChill_API_Key เป็นหลัก (และรองรับ GEMINI_API_KEY เผื่อไว้)
+    const apiKey = (process.env.ZoneChill_API_Key || process.env.GEMINI_API_KEY || '').trim();
     if (!apiKey) {
         return res.status(503).json({
-            error: 'NO_GEMINI_KEY',
-            message: 'ยังไม่ได้ตั้งค่า GEMINI_API_KEY ใน Environment Variables ของ Vercel'
+            error: 'NO_API_KEY',
+            message: 'ไม่พบ ZoneChill_API_Key ใน Environment Variables ของ Vercel'
         });
     }
 
     try {
-        const { contents, systemInstruction } = req.body || {};
+        let body = req.body;
+        if (typeof body === 'string') {
+            body = JSON.parse(body);
+        }
+        const { contents, systemInstruction } = body || {};
         if (!Array.isArray(contents)) {
             return res.status(400).json({ error: 'Invalid contents payload' });
         }
