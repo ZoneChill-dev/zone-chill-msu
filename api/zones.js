@@ -28,7 +28,12 @@ export default async function handler(req, res) {
             if (!response.ok || data.error) {
                 throw new Error(data.error || 'Upstash GET error');
             }
-            const parsed = data.result ? JSON.parse(data.result) : { zones: [], categories: [] };
+
+            let parsed = { zones: [], categories: [] };
+            if (data.result) {
+                parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
+            }
+
             if (Array.isArray(parsed)) {
                 return res.status(200).json({ zones: parsed, categories: [] });
             }
@@ -39,13 +44,22 @@ export default async function handler(req, res) {
         }
 
         if (req.method === 'POST') {
-            const { zones, categories, pin } = req.body || {};
+            let body = req.body;
+            if (typeof body === 'string') {
+                try {
+                    body = JSON.parse(body);
+                } catch (e) {
+                    return res.status(400).json({ error: 'รูปแบบ JSON ไม่ถูกต้อง' });
+                }
+            }
+
+            const { zones, categories, pin } = body || {};
 
             if (pin !== '1234') {
                 return res.status(401).json({ error: 'รหัสผ่านแอดมินไม่ถูกต้อง' });
             }
             if (!Array.isArray(zones)) {
-                return res.status(400).json({ error: 'รูปแบบข้อมูลไม่ถูกต้อง' });
+                return res.status(400).json({ error: 'รูปแบบข้อมูลสถานที่ต้องเป็น Array' });
             }
 
             const payloadToSave = {
@@ -64,7 +78,7 @@ export default async function handler(req, res) {
 
             const data = await response.json();
             if (!response.ok || data.error) {
-                throw new Error(data.error || 'Failed to write to Upstash Redis');
+                throw new Error(data.error || 'บันทึกข้อมูลลง Upstash Redis ไม่สำเร็จ');
             }
 
             return res.status(200).json({ success: true });
