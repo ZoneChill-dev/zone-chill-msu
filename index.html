@@ -604,15 +604,13 @@
         <section>
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
-                    <div class="flex items-center gap-2.5 flex-wrap">
+                    <div class="flex items-center gap-2 flex-wrap">
                         <h3 class="text-xl sm:text-2xl font-bold">🌿 พิกัดนั่งชิว & อ่านหนังสือใน มมส. (ม.ใหม่)</h3>
-                        <span id="cloud-sync-badge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border border-emerald-500/20">
-                            💾 ข้อมูลพร้อมใช้งาน
-                        </span>
+                        <span id="cloud-sync-badge" class="text-[11px] px-2.5 py-0.5 rounded-full theme-badge font-medium">💾 กำลังโหลดข้อมูล...</span>
                     </div>
                     <p class="text-xs sm:text-sm theme-text-sec mt-0.5">เดินไปนั่งพักผ่อนหรือปั่นงานได้เลย ไม่ต้องจองล่วงหน้า</p>
                 </div>
-                <!-- Category Filter Buttons (สร้างอัตโนมัติตามหมวดหมู่ที่แอดมินเพิ่ม) -->
+                <!-- Dynamic Category Filter Buttons -->
                 <div id="category-filter-bar" class="flex items-center gap-2 flex-wrap">
                     <button onclick="filterZones('all')" data-filter="all" class="filter-btn theme-accent-bg text-white shadow-sm font-semibold px-3.5 py-1.5 rounded-xl text-xs sm:text-sm transition">ทั้งหมด</button>
                 </div>
@@ -639,7 +637,7 @@
                     </div>
                     <div>
                         <h3 class="text-lg sm:text-xl font-bold">ระบบจัดการหลังบ้าน (Admin Panel)</h3>
-                        <p class="text-xs theme-text-sec">เพิ่มรูปภาพ แก้ไขข้อมูล และปักหมุดพิกัดสถานที่ใน Zone Chill</p>
+                        <p class="text-xs theme-text-sec">จัดการหมวดหมู่ เพิ่มรูปภาพ แก้ไขข้อมูล และปักหมุดสถานที่</p>
                     </div>
                 </div>
                 <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full hover:bg-black/10 dark:hover:bg-white/10 flex items-center justify-center text-lg">✕</button>
@@ -664,27 +662,77 @@
                 </form>
             </div>
 
-            <!-- View 2: Admin Dashboard (Add / Edit / Delete Places) -->
-            <div id="admin-dashboard-view" class="hidden space-y-6">
+            <!-- View 2: Admin Dashboard (Menu Hub + Sub-views) -->
+            <div id="admin-dashboard-view" class="hidden space-y-5">
                 <!-- Top Action Bar -->
                 <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-500/10 p-3 rounded-2xl border border-emerald-500/20">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-200">✅ เข้าสู่ระบบแอดมินแล้ว</span>
+                        <span class="text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-200">✅ แอดมิน</span>
                         <span id="admin-sync-status" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 font-medium">💾 บันทึกลงเครื่องพร้อมใช้งาน</span>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="exportZonesJson()" class="text-xs px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold hover:bg-sky-500/25 transition">📤 สำรองข้อมูล (Export)</button>
-                        <label class="text-xs px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold hover:bg-indigo-500/25 transition cursor-pointer">
-                            📥 นำเข้าข้อมูล (Import)
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" id="admin-back-menu-btn" onclick="switchAdminSubView('menu')" class="hidden text-xs px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-semibold shadow-sm hover:opacity-95 transition">⬅️ กลับหน้าเมนูหลัก</button>
+                        <button type="button" onclick="exportZonesJson()" class="text-xs px-2.5 py-1.5 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold hover:bg-sky-500/25 transition">📤 สำรอง</button>
+                        <label class="text-xs px-2.5 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold hover:bg-indigo-500/25 transition cursor-pointer">
+                            📥 นำเข้า
                             <input type="file" accept=".json" onchange="importZonesJson(event)" class="hidden">
                         </label>
-                        <button type="button" onclick="resetDefaultZones()" class="text-xs px-3 py-1.5 rounded-xl border border-current/20 hover:bg-black/5 transition">🔄 รีเซ็ตเริ่มต้น</button>
-                        <button type="button" onclick="handleAdminLogout()" class="text-xs px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 font-semibold hover:bg-rose-500/25 transition">ออกจากระบบ</button>
+                        <button type="button" onclick="resetDefaultZones()" class="text-xs px-2.5 py-1.5 rounded-xl border border-current/20 hover:bg-black/5 transition">🔄 รีเซ็ต</button>
+                        <button type="button" onclick="handleAdminLogout()" class="text-xs px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 font-semibold hover:bg-rose-500/25 transition">ออก</button>
                     </div>
                 </div>
 
-                <!-- Category Manager Section (สร้างและลบหมวดหมู่เอง) -->
-                <div class="p-4 sm:p-5 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 space-y-3.5">
+                <!-- Sub-view 1: Admin Main Menu Hub (แสดงทันทีหลังล็อกอิน) -->
+                <div id="admin-subview-menu" class="py-2 space-y-4">
+                    <div class="text-center">
+                        <h4 class="font-bold text-base sm:text-lg">เลือกเมนูที่ต้องการจัดการ</h4>
+                        <p class="text-xs theme-text-sec mt-0.5">กดเลือกหัวข้อด้านล่างเพื่อเข้าสู่หน้าจัดการข้อมูล</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+                        <!-- Menu Card 1: Add Place -->
+                        <button type="button" onclick="openAddPlaceSubView()" class="group p-5 rounded-3xl bg-gradient-to-br from-emerald-500/15 to-teal-500/10 hover:from-emerald-500/25 hover:to-teal-500/20 border border-emerald-500/30 text-left transition-all hover:-translate-y-1 shadow-sm flex flex-col justify-between gap-4">
+                            <div class="w-12 h-12 rounded-2xl theme-accent-bg text-white flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition-transform">
+                                📍
+                            </div>
+                            <div>
+                                <div class="font-bold text-base">เพิ่มสถานที่ใหม่</div>
+                                <p class="text-xs theme-text-sec mt-1 leading-relaxed">เพิ่มพิกัดนั่งชิว รูปภาพ ลิงก์แผนที่ และรายละเอียดจุดพักผ่อน</p>
+                            </div>
+                        </button>
+
+                        <!-- Menu Card 2: Manage Categories -->
+                        <button type="button" onclick="switchAdminSubView('categories')" class="group p-5 rounded-3xl bg-gradient-to-br from-amber-500/15 to-orange-500/10 hover:from-amber-500/25 hover:to-orange-500/20 border border-amber-500/30 text-left transition-all hover:-translate-y-1 shadow-sm flex flex-col justify-between gap-4">
+                            <div class="flex items-center justify-between">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition-transform">
+                                    🏷️
+                                </div>
+                                <span id="menu-cat-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-200">0 หมวดหมู่</span>
+                            </div>
+                            <div>
+                                <div class="font-bold text-base">เพิ่ม / จัดการหมวดหมู่</div>
+                                <p class="text-xs theme-text-sec mt-1 leading-relaxed">สร้างหมวดหมู่สถานที่ใหม่ๆ หรือลบหมวดหมู่ที่ไม่ใช้งาน</p>
+                            </div>
+                        </button>
+
+                        <!-- Menu Card 3: Manage Existing Places -->
+                        <button type="button" onclick="switchAdminSubView('list')" class="group p-5 rounded-3xl bg-gradient-to-br from-sky-500/15 to-indigo-500/10 hover:from-sky-500/25 hover:to-indigo-500/20 border border-sky-500/30 text-left transition-all hover:-translate-y-1 shadow-sm flex flex-col justify-between gap-4">
+                            <div class="flex items-center justify-between">
+                                <div class="w-12 h-12 rounded-2xl bg-sky-500 text-white flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition-transform">
+                                    📋
+                                </div>
+                                <span id="menu-zone-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-800 dark:text-sky-200">0 แห่ง</span>
+                            </div>
+                            <div>
+                                <div class="font-bold text-base">แก้ไข / ลบสถานที่</div>
+                                <p class="text-xs theme-text-sec mt-1 leading-relaxed">ดูรายชื่อสถานที่ทั้งหมดที่เพิ่มไว้ เพื่อแก้ไขหรือลบข้อมูล</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sub-view 2: Category Manager Section -->
+                <div id="admin-subview-categories" class="hidden p-4 sm:p-5 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 space-y-4">
                     <div class="flex items-center justify-between">
                         <h4 class="font-bold text-base">🏷️ จัดการหมวดหมู่สถานที่ (สร้างใหม่ / ลบ)</h4>
                         <span class="text-xs theme-text-sec">มีทั้งหมด <span id="admin-cat-count" class="font-bold">0</span> หมวดหมู่</span>
@@ -699,83 +747,94 @@
                     <div id="admin-categories-list" class="flex flex-wrap gap-2 pt-1"></div>
                 </div>
 
-                <!-- Add / Edit Place Form -->
-                <form id="admin-zone-form" onsubmit="handleSaveZone(event)" class="p-4 sm:p-5 rounded-2xl bg-black/5 dark:bg-white/5 border border-current/10 space-y-4">
+                <!-- Sub-view 3: Add / Edit Place Form -->
+                <div id="admin-subview-place" class="hidden">
+                    <form id="admin-zone-form" onsubmit="handleSaveZone(event)" class="p-4 sm:p-5 rounded-2xl bg-black/5 dark:bg-white/5 border border-current/10 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 id="admin-form-title" class="font-bold text-base">➕ เพิ่มสถานที่ใหม่</h4>
+                            <button type="button" id="cancel-edit-btn" onclick="resetAdminForm(); switchAdminSubView('list');" class="hidden text-xs px-3 py-1 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 font-medium">ยกเลิกการแก้ไข</button>
+                        </div>
+
+                        <input type="hidden" id="zone-edit-id">
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">ชื่อสถานที่ *</label>
+                                <input type="text" id="zone-name-input" required placeholder="เช่น สวนข้างตึกคณะวิทยาศาสตร์" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-xs font-semibold">หมวดหมู่ *</label>
+                                    <button type="button" onclick="switchAdminSubView('categories')" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">+ สร้างหมวดหมู่เพิ่ม</button>
+                                </div>
+                                <select id="zone-category-input" required class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                                    <option value="">-- กรุณาสร้างหมวดหมู่ก่อน --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">ไอคอน Emoji</label>
+                                <input type="text" id="zone-emoji-input" value="🌿" maxlength="4" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">สัญญาณอินเทอร์เน็ต / Wi-Fi</label>
+                                <input type="text" id="zone-wifi-input" placeholder="เช่น MSU-Net 500 Mbps" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">จุดปลั๊กไฟ</label>
+                                <input type="text" id="zone-power-input" placeholder="เช่น มีปลั๊กตามโต๊ะ" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">เมนูแนะนำใกล้เคียง</label>
+                                <input type="text" id="zone-drink-input" placeholder="เช่น ชาเขียวมัทฉะ & ขนมปังปิ้ง" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold mb-1">📍 ปักหมุดทางไป (ลิงก์ Google Maps หรือพิกัด)</label>
+                                <input type="text" id="zone-map-input" placeholder="วางลิงก์ Google Maps หรือชื่อจุดปักหมุด" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
+                            </div>
+                        </div>
+
+                        <!-- Image Upload & URL Section -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-semibold">🖼️ รูปภาพสถานที่ (อัปโหลดไฟล์รูป หรือ วางลิงก์ URL รูปภาพ)</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <input type="file" id="zone-image-file" accept="image/*" onchange="handleImageFileUpload(event)" class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
+                                <input type="url" id="zone-image-url" oninput="previewImageUrl(this.value)" placeholder="หรือวางลิงก์รูปภาพ https://..." class="w-full px-3.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-xs outline-none focus:border-emerald-500">
+                            </div>
+                            <div id="admin-image-preview-box" class="hidden relative w-full h-36 rounded-2xl overflow-hidden border border-current/15 mt-2">
+                                <img id="admin-image-preview" src="" alt="ตัวอย่างรูปภาพ" class="w-full h-full object-cover">
+                                <button type="button" onclick="clearAdminImage()" class="absolute top-2 right-2 px-2.5 py-1 rounded-xl bg-black/70 text-white text-xs hover:bg-black">ลบรูป</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">รายละเอียดบรรยากาศ *</label>
+                            <textarea id="zone-desc-input" rows="2" required placeholder="อธิบายบรรยากาศ จุดเด่น ความเงียบสงบ..." class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500"></textarea>
+                        </div>
+
+                        <div class="flex justify-end gap-2">
+                            <button type="button" onclick="switchAdminSubView('menu')" class="px-4 py-2.5 rounded-2xl border border-current/20 text-xs sm:text-sm font-semibold hover:bg-black/5 transition">
+                                ยกเลิก
+                            </button>
+                            <button type="submit" id="admin-submit-btn" class="px-5 py-2.5 rounded-2xl theme-accent-bg text-white text-xs sm:text-sm font-semibold shadow-md hover:opacity-95 transition">
+                                💾 บันทึกสถานที่
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Sub-view 4: Existing Zones Management List -->
+                <div id="admin-subview-list" class="hidden space-y-3">
                     <div class="flex items-center justify-between">
-                        <h4 id="admin-form-title" class="font-bold text-base">➕ เพิ่มสถานที่ใหม่</h4>
-                        <button type="button" id="cancel-edit-btn" onclick="resetAdminForm()" class="hidden text-xs px-3 py-1 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 font-medium">ยกเลิกการแก้ไข</button>
+                        <h4 class="font-bold text-sm sm:text-base">📋 รายการสถานที่ทั้งหมดในระบบ (<span id="admin-zone-count">0</span> แห่ง)</h4>
+                        <button type="button" onclick="openAddPlaceSubView()" class="text-xs px-3 py-1.5 rounded-xl theme-accent-bg text-white font-semibold shadow-sm hover:opacity-95 transition">➕ เพิ่มสถานที่ใหม่</button>
                     </div>
-
-                    <input type="hidden" id="zone-edit-id">
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div>
-                            <label class="block text-xs font-semibold mb-1">ชื่อสถานที่ *</label>
-                            <input type="text" id="zone-name-input" required placeholder="เช่น สวนข้างตึกคณะวิทยาศาสตร์" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold mb-1">หมวดหมู่ *</label>
-                            <select id="zone-category-input" required class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
-                                <option value="">-- กรุณาสร้างหมวดหมู่ด้านบนก่อน --</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                        <div>
-                            <label class="block text-xs font-semibold mb-1">ไอคอน Emoji</label>
-                            <input type="text" id="zone-emoji-input" value="🌿" maxlength="4" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold mb-1">สัญญาณอินเทอร์เน็ต / Wi-Fi</label>
-                            <input type="text" id="zone-wifi-input" placeholder="เช่น MSU-Net 500 Mbps" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold mb-1">จุดปลั๊กไฟ</label>
-                            <input type="text" id="zone-power-input" placeholder="เช่น มีปลั๊กตามโต๊ะ" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div>
-                            <label class="block text-xs font-semibold mb-1">เมนูแนะนำใกล้เคียง</label>
-                            <input type="text" id="zone-drink-input" placeholder="เช่น ชาเขียวมัทฉะ & ขนมปังปิ้ง" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold mb-1">📍 ปักหมุดทางไป (ลิงก์ Google Maps หรือพิกัด)</label>
-                            <input type="text" id="zone-map-input" placeholder="วางลิงก์ Google Maps หรือชื่อจุดปักหมุด" class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500">
-                        </div>
-                    </div>
-
-                    <!-- Image Upload & URL Section -->
-                    <div class="space-y-2">
-                        <label class="block text-xs font-semibold">🖼️ รูปภาพสถานที่ (อัปโหลดไฟล์รูป หรือ วางลิงก์ URL รูปภาพ)</label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <input type="file" id="zone-image-file" accept="image/*" onchange="handleImageFileUpload(event)" class="text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
-                            <input type="url" id="zone-image-url" oninput="previewImageUrl(this.value)" placeholder="หรือวางลิงก์รูปภาพ https://..." class="w-full px-3.5 py-1.5 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-xs outline-none focus:border-emerald-500">
-                        </div>
-                        <div id="admin-image-preview-box" class="hidden relative w-full h-36 rounded-2xl overflow-hidden border border-current/15 mt-2">
-                            <img id="admin-image-preview" src="" alt="ตัวอย่างรูปภาพ" class="w-full h-full object-cover">
-                            <button type="button" onclick="clearAdminImage()" class="absolute top-2 right-2 px-2.5 py-1 rounded-xl bg-black/70 text-white text-xs hover:bg-black">ลบรูป</button>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold mb-1">รายละเอียดบรรยากาศ *</label>
-                        <textarea id="zone-desc-input" rows="2" required placeholder="อธิบายบรรยากาศ จุดเด่น ความเงียบสงบ..." class="w-full px-3.5 py-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-current/15 text-sm outline-none focus:border-emerald-500"></textarea>
-                    </div>
-
-                    <div class="flex justify-end">
-                        <button type="submit" id="admin-submit-btn" class="px-5 py-2.5 rounded-2xl theme-accent-bg text-white text-sm font-semibold shadow-md hover:opacity-95 transition">
-                            💾 บันทึกสถานที่
-                        </button>
-                    </div>
-                </form>
-
-                <!-- Existing Zones Management List -->
-                <div>
-                    <h4 class="font-bold text-sm sm:text-base mb-3">📋 รายการสถานที่ทั้งหมดในระบบ (<span id="admin-zone-count">0</span> แห่ง)</h4>
-                    <div id="admin-zones-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+                    <div id="admin-zones-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
                 </div>
             </div>
         </div>
@@ -951,7 +1010,15 @@
         function refreshAllCategoryUI() {
             renderCategoryFilterButtons();
             renderCategorySelectOptions();
+            updateAdminMenuBadges();
             if (isAdminLoggedIn) renderAdminCategoriesList();
+        }
+
+        function updateAdminMenuBadges() {
+            const catBadge = document.getElementById('menu-cat-badge');
+            const zoneBadge = document.getElementById('menu-zone-badge');
+            if (catBadge) catBadge.textContent = `${customCategories.length} หมวดหมู่`;
+            if (zoneBadge) zoneBadge.textContent = `${suanChillZones.length} แห่ง`;
         }
 
         function renderCategoryFilterButtons() {
@@ -1272,10 +1339,39 @@
         }
 
         /* =========================================================================
-           3. ADMIN PANEL SYSTEM (LOGIN PIN: 1234, ADD/EDIT/IMAGE/MAP PIN)
+           3. ADMIN PANEL SYSTEM (LOGIN PIN: 1234, MENU HUB & SUB-VIEWS)
            ========================================================================= */
         let isAdminLoggedIn = false;
         let currentUploadedImageBase64 = '';
+        let currentAdminSubView = 'menu';
+
+        function switchAdminSubView(viewName) {
+            currentAdminSubView = viewName;
+            const views = ['menu', 'categories', 'place', 'list'];
+            views.forEach(v => {
+                const el = document.getElementById(`admin-subview-${v}`);
+                if (el) {
+                    if (v === viewName) el.classList.remove('hidden');
+                    else el.classList.add('hidden');
+                }
+            });
+
+            const backBtn = document.getElementById('admin-back-menu-btn');
+            if (backBtn) {
+                if (viewName === 'menu') backBtn.classList.add('hidden');
+                else backBtn.classList.remove('hidden');
+            }
+
+            updateAdminMenuBadges();
+            if (viewName === 'categories') renderAdminCategoriesList();
+            if (viewName === 'list') renderAdminZonesList();
+            if (viewName === 'place') renderCategorySelectOptions();
+        }
+
+        function openAddPlaceSubView() {
+            resetAdminForm();
+            switchAdminSubView('place');
+        }
 
         function openAdminModal() {
             const modal = document.getElementById('admin-modal');
@@ -1301,6 +1397,7 @@
                 dashView.classList.remove('hidden');
                 refreshAllCategoryUI();
                 renderAdminZonesList();
+                switchAdminSubView('menu');
             } else {
                 loginView.classList.remove('hidden');
                 dashView.classList.add('hidden');
@@ -1468,13 +1565,16 @@
             await saveZonesData();
             renderZones(currentFilter);
             renderAdminZonesList();
+            updateAdminMenuBadges();
             resetAdminForm();
+            switchAdminSubView('menu');
         }
 
         function editZoneById(zoneId) {
             const zone = suanChillZones.find(z => z.id === zoneId);
             if (!zone) return;
 
+            switchAdminSubView('place');
             renderCategorySelectOptions(zone.category);
             document.getElementById('zone-edit-id').value = zone.id;
             document.getElementById('zone-name-input').value = zone.name;
@@ -1503,8 +1603,6 @@
             document.getElementById('admin-form-title').textContent = `✏️ แก้ไขสถานที่: ${zone.name}`;
             document.getElementById('admin-submit-btn').textContent = '💾 บันทึกการแก้ไข';
             document.getElementById('cancel-edit-btn').classList.remove('hidden');
-
-            document.getElementById('admin-zone-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         async function deleteZoneById(zoneId) {
@@ -1514,6 +1612,7 @@
             await saveZonesData();
             renderZones(currentFilter);
             renderAdminZonesList();
+            updateAdminMenuBadges();
             if (document.getElementById('zone-edit-id').value === zoneId) {
                 resetAdminForm();
             }
@@ -1528,6 +1627,7 @@
             renderZones('all');
             renderAdminZonesList();
             resetAdminForm();
+            switchAdminSubView('menu');
             setRobotEmotion('happy', 'ล้างข้อมูลสถานที่และหมวดหมู่ทั้งหมดเรียบร้อยครับ! 🌿');
         }
 
@@ -1576,8 +1676,14 @@
         function renderAdminZonesList() {
             const listEl = document.getElementById('admin-zones-list');
             const countEl = document.getElementById('admin-zone-count');
+            updateAdminMenuBadges();
             if (!listEl) return;
             if (countEl) countEl.textContent = suanChillZones.length;
+
+            if (suanChillZones.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-6 text-xs theme-text-sec border border-dashed border-current/15 rounded-2xl">ยังไม่มีสถานที่ในระบบ กดปุ่ม "+ เพิ่มสถานที่ใหม่" ด้านบนได้เลยครับ</div>`;
+                return;
+            }
 
             listEl.innerHTML = '';
             suanChillZones.forEach(zone => {
