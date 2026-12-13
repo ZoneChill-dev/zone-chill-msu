@@ -1,10 +1,11 @@
-// Serverless Function สำหรับคุยกับ Gemini AI อย่างปลอดภัยผ่าน Environment Variable (GEMINI_API_KEY)
+// Serverless Function สำหรับคุยกับ Gemini AI อย่างปลอดภัยผ่าน Environment Variable
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ error: 'Method Not Allowed' });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    // รองรับทั้งชื่อ GEMINI_API_KEY และ ZoneChill_API_Key
+    const apiKey = process.env.GEMINI_API_KEY || process.env.ZoneChill_API_Key;
     if (!apiKey) {
         return res.status(503).json({
             error: 'NO_GEMINI_KEY',
